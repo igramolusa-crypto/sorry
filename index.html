@@ -3,20 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FREES Squad — Тех-работы</title>
+<title>ERRATA · 404 — FREES Squad</title>
 <style>
   :root {
     --paper: #ede7d5;
     --ink: #17170f;
-    --accent: #d4ec00;
+    --ink-soft: #3a3a2e;
     --muted: #6b6658;
-    --rule: rgba(23, 23, 15, 0.22);
+    --rule: rgba(23, 23, 15, 0.25);
+    --rule-soft: rgba(23, 23, 15, 0.1);
+    --red: #b03030;
+    --red-soft: rgba(176, 48, 48, 0.1);
+    --term-bg: #141410;
+    --term-green: #a3b800;
+    --success: #1a5c2e;
+    
     --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
-    --serif: Georgia, 'Times New Roman', serif;
+    --serif: Georgia, 'Times New Roman', 'PT Serif', serif;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
   html, body { height: 100%; }
 
   body {
@@ -27,11 +33,11 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
-    padding: clamp(20px, 3vw, 44px);
+    padding: clamp(16px, 2.5vw, 32px);
     display: flex;
   }
 
-  /* Paper grain */
+  /* Текстура бумаги */
   body::after {
     content: '';
     position: fixed;
@@ -39,356 +45,395 @@
     pointer-events: none;
     z-index: 999;
     mix-blend-mode: multiply;
+    opacity: 0.85;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 
-  /* SHEET — one physical page */
+  /* ─── ЛИСТ ─── */
   .sheet {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1120px;
     margin: auto;
-    min-height: calc(100vh - clamp(40px, 6vw, 88px));
     border: 1.5px solid var(--ink);
-    padding: clamp(22px, 3.5vw, 44px);
+    padding: clamp(24px, 4vw, 48px);
     display: flex;
     flex-direction: column;
     position: relative;
     background: transparent;
   }
 
-  /* Registration cross marks on the corners */
-  .mark {
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    pointer-events: none;
-  }
-  .mark::before, .mark::after {
-    content: '';
-    position: absolute;
-    background: var(--ink);
-  }
+  /* Метки совмещения */
+  .mark { position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 5; }
+  .mark::before, .mark::after { content: ''; position: absolute; background: var(--ink); }
   .mark::before { top: 50%; left: 0; right: 0; height: 1px; }
   .mark::after  { left: 50%; top: 0; bottom: 0; width: 1px; }
-  .mark.tl { top: -9px;  left: -9px; }
-  .mark.tr { top: -9px;  right: -9px; }
-  .mark.bl { bottom: -9px; left: -9px; }
-  .mark.br { bottom: -9px; right: -9px; }
+  .mark.tl { top: -8px; left: -8px; }
+  .mark.tr { top: -8px; right: -8px; }
+  .mark.bl { bottom: -8px; left: -8px; }
+  .mark.br { bottom: -8px; right: -8px; }
 
-  /* Ruler ticks inside the left edge */
+  /* Линейка слева */
   .sheet::before {
     content: '';
     position: absolute;
-    left: 10px;
-    top: 96px;
-    bottom: 96px;
-    width: 5px;
-    background-image: repeating-linear-gradient(
-      to bottom,
-      var(--ink) 0 1px,
-      transparent 1px 14px
-    );
-    opacity: 0.28;
-  }
-  @media (max-width: 720px) {
-    .sheet::before { display: none; }
+    left: 12px; top: 100px; bottom: 100px; width: 4px;
+    background-image: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 12px);
+    opacity: 0.2;
+    pointer-events: none;
   }
 
-  /* HEADER */
+  /* ─── ШАПКА ─── */
   header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    flex-wrap: wrap;
-    padding-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 16px; flex-wrap: wrap; padding-bottom: 12px;
     border-bottom: 1.5px solid var(--ink);
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    position: relative; z-index: 2;
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 3px;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: 3px; }
+  .brand .shield { font-size: 20px; line-height: 1; cursor: pointer; transition: transform .2s; }
+  .brand .shield:hover { transform: rotate(-10deg) scale(1.1); }
+  .brand em { font-style: normal; background: var(--ink); color: var(--paper); padding: 2px 7px 3px; letter-spacing: 4px; margin-left: 2px; }
 
-  .brand .shield {
-    font-size: 20px;
-    line-height: 1;
-    filter: grayscale(0.1);
-  }
-
-  .brand em {
-    font-style: normal;
-    background: var(--ink);
-    color: var(--paper);
-    padding: 2px 7px 3px;
-    letter-spacing: 4px;
-    margin-left: 2px;
-  }
-
-  .meta {
-    display: flex;
-    gap: 22px;
-    color: var(--muted);
-  }
+  .meta { display: flex; gap: 20px; color: var(--muted); }
   .meta b { color: var(--ink); font-weight: 700; }
 
-  /* MAIN */
+  /* ─── ОСНОВНАЯ СЕТКА ─── */
   main {
     flex: 1;
     display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: clamp(28px, 6vw, 72px);
-    padding: clamp(36px, 6vw, 76px) 0;
-    align-items: center;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(30px, 6vw, 70px);
+    padding: clamp(36px, 6vw, 64px) 0;
+    align-items: start;
+    position: relative;
+    z-index: 2;
   }
 
-  /* LEFT */
+  /* ─── ЛЕВАЯ КОЛОНКА ─── */
+  .col-left { display: flex; flex-direction: column; }
+
   .kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 10px;
-    letter-spacing: 5px;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 26px;
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 24px;
   }
-  .kicker::before {
-    content: '';
-    width: 34px;
-    height: 1.5px;
-    background: var(--ink);
+  .kicker::before { content: ''; width: 30px; height: 1.5px; background: var(--ink); }
+
+  .bignum-wrap {
+    position: relative; display: inline-block;
+    margin-bottom: 8px; align-self: flex-start;
+  }
+
+  .bignum {
+    font-family: var(--serif); font-weight: 700;
+    font-size: clamp(110px, 14vw, 160px); line-height: 0.8;
+    letter-spacing: -0.04em; color: var(--ink); user-select: none;
+    display: flex; align-items: baseline;
+  }
+
+  .zero-wrap { position: relative; display: inline-block; }
+  .strike {
+    position: absolute; top: 52%; left: -10%;
+    width: 120%; height: 6px; background: var(--red);
+    transform: rotate(-12deg); border-radius: 4px;
+    clip-path: polygon(2% 0, 100% 20%, 98% 100%, 0% 80%);
+    opacity: 0.85; pointer-events: none;
+  }
+
+  .bignum-note {
+    font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-bottom: 32px;
+  }
+  .bignum-note .sic {
+    display: inline-block; color: var(--red); font-weight: 700; font-style: italic;
+    font-family: var(--serif); font-size: 15px; margin-right: 4px; transform: rotate(-3deg);
   }
 
   h1 {
-    font-family: var(--serif);
-    font-weight: 700;
-    font-size: clamp(56px, 11.5vw, 148px);
-    line-height: 0.84;
-    letter-spacing: -0.045em;
-    margin-bottom: 32px;
+    font-family: var(--serif); font-weight: 700;
+    font-size: clamp(32px, 3.5vw, 44px); line-height: 1.1;
+    letter-spacing: -0.02em; margin-bottom: 16px;
   }
-  h1 .line {
-    display: block;
-    white-space: nowrap;
+
+  .lead {
+    font-family: var(--serif); font-size: 17px; line-height: 1.65;
+    color: var(--ink-soft); max-width: 42ch; margin-bottom: 32px;
   }
-  h1 .hl {
-    display: inline-block;
-    background: var(--accent);
-    padding: 2px 14px 8px;
-    transform: rotate(-1.6deg);
-    box-shadow: 5px 5px 0 var(--ink);
-    position: relative;
+  .lead b { font-style: italic; font-weight: 700; border-bottom: 1.5px solid var(--red); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 12px 20px; border: 1.5px solid var(--ink);
+    background: transparent; color: var(--ink); cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .1s, box-shadow .1s, background .15s;
+    user-select: none;
   }
-  h1 .cursor {
-    display: inline-block;
-    width: 0.1em;
-    height: 0.72em;
-    background: var(--ink);
-    vertical-align: baseline;
-    transform: translateY(0.05em);
-    margin-left: 0.06em;
-    animation: blink 1.1s steps(1) infinite;
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: #2a2a1e; }
+
+  /* Кнопка сведений (пунктирная) */
+  .btn-doc {
+    border: 1.5px dashed var(--ink); box-shadow: none;
+    background: transparent; color: var(--ink); padding: 12px 16px;
+  }
+  .btn-doc:hover {
+    background: rgba(23, 23, 15, 0.06); box-shadow: none;
+    transform: translate(0, 0);
+  }
+  .btn-doc:active { transform: translateY(1px); box-shadow: none; }
+  .btn-doc .doc-icon { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 15px; margin-right: 2px; }
+
+  /* ─── ПРАВАЯ КОЛОНКА ─── */
+  .col-right { display: flex; flex-direction: column; gap: 24px; width: 100%; }
+
+  /* Терминал */
+  .terminal {
+    background: var(--term-bg); border: 1.5px solid var(--ink);
+    box-shadow: 4px 4px 0 rgba(23, 23, 15, 0.15);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .term-head {
+    padding: 8px 12px; font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase; color: #6b7056;
+    border-bottom: 1px solid rgba(163, 184, 0, 0.2);
+    background: #0f0f0c;
+  }
+  .term-body {
+    padding: 14px 12px; font-size: 12px; line-height: 1.6;
+    color: var(--term-green); min-height: 140px;
+    display: flex; flex-direction: column; gap: 4px;
+    overflow: hidden; position: relative;
+  }
+  .term-line {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    animation: slideIn 0.3s ease forwards;
+    opacity: 0; transform: translateY(5px);
+  }
+  @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
+  
+  .cursor-block {
+    display: inline-block; width: 7px; height: 13px;
+    background: var(--term-green); vertical-align: middle;
+    animation: blink 1s steps(1) infinite; margin-left: 4px;
   }
   @keyframes blink { 50% { opacity: 0; } }
 
-  .lead {
-    font-family: var(--mono);
-    font-size: 14px;
-    line-height: 1.85;
-    color: var(--muted);
-    max-width: 42ch;
+  /* Errata Slip */
+  .errata-card {
+    position: relative; background: rgba(255, 255, 255, 0.2);
+    border: 1.5px solid var(--ink); padding: 16px 18px 18px;
+    transform: rotate(0.8deg); box-shadow: 4px 4px 0 rgba(23, 23, 15, 0.08);
   }
-  .lead b { color: var(--ink); font-weight: 700; }
+  .errata-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 8px; border-bottom: 1.5px solid var(--ink);
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 700; color: var(--ink); margin-bottom: 4px;
+  }
+  .errata-head span:last-child { color: var(--muted); font-weight: 400; letter-spacing: 1px; }
+  
+  .errata-fields { display: flex; flex-direction: column; }
+  .errata-fields > div {
+    display: grid; grid-template-columns: 90px 1fr; gap: 10px;
+    padding: 8px 0; border-bottom: 1px dashed var(--rule);
+  }
+  .errata-fields > div:last-child { border-bottom: none; }
+  .errata-fields dt { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+  .errata-fields dd { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--ink); word-break: break-word; }
+  
+  .errata-stamp {
+    display: inline-block; border: 2px solid var(--red); color: var(--red);
+    padding: 4px 10px 2px; font-family: var(--mono); font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; transform: rotate(-6deg); opacity: 0.85;
+    mix-blend-mode: multiply; margin-top: 10px; align-self: flex-start;
+  }
+  .errata-stamp small { display: block; font-size: 7px; letter-spacing: 1px; font-weight: 400; margin-top: 2px; opacity: 0.8; }
 
-  /* RIGHT */
-  .right {
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
-  }
-
-  /* Stamp */
-  .stamp {
-    align-self: flex-end;
-    transform: rotate(-8deg);
-    border: 3px double var(--ink);
-    padding: 10px 22px 8px;
-    text-align: center;
-    font-weight: 700;
-    letter-spacing: 5px;
-    font-size: 14px;
-    color: var(--ink);
-    mix-blend-mode: multiply;
-    position: relative;
-    background: rgba(255,255,255,0.15);
-  }
-  .stamp small {
-    display: block;
-    font-size: 8px;
-    letter-spacing: 2.5px;
-    font-weight: 400;
-    margin-top: 4px;
-    opacity: 0.75;
-  }
-
-  /* Meter */
-  .meter {
-    border: 1.5px solid var(--ink);
-    padding: 16px 18px 14px;
-    background: rgba(255,255,255,0.28);
-  }
-  .meter-head,
-  .meter-foot {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .meter-head b { color: var(--ink); font-weight: 700; }
-
-  .meter-bar {
-    display: grid;
-    grid-template-columns: repeat(20, 1fr);
-    gap: 3px;
-    height: 26px;
-    margin: 12px 0;
-  }
-  .seg {
-    background: transparent;
-    border: 1px solid var(--ink);
-  }
-  .seg.on {
-    background: var(--ink);
-  }
-  .seg.cur {
-    background: var(--accent);
-    animation: segpulse 1.4s steps(2) infinite;
-  }
-  @keyframes segpulse {
-    0%, 49%   { opacity: 1; }
-    50%, 100% { opacity: 0.32; }
-  }
-
-  /* Info grid */
-  .info {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px 24px;
-    border-top: 1px solid var(--rule);
-    padding-top: 20px;
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
-  .info dt { color: var(--muted); margin-bottom: 6px; }
-  .info dd {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 16px;
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  /* FOOTER */
+  /* ─── ПОДВАЛ ─── */
   footer {
-    border-top: 1.5px solid var(--ink);
-    padding-top: 16px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 24px;
-    align-items: center;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+    border-top: 1.5px solid var(--ink); padding-top: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted);
+    position: relative; z-index: 2;
   }
+  .foot-left b { color: var(--ink); }
+  .barcode { display: flex; gap: 2px; align-items: flex-end; height: 22px; }
+  .barcode i { display: block; width: 2px; height: 100%; background: var(--ink); }
+  .barcode i:nth-child(2n) { width: 4px; }
+  .barcode i:nth-child(3n) { width: 1px; height: 80%; }
+  .barcode i:nth-child(5n) { width: 5px; }
 
-  .marquee {
-    overflow: hidden;
-    white-space: nowrap;
-    position: relative;
-    color: var(--muted);
-    mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
-    -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+  /* ─── МОДАЛЬНЫЕ ОКНА ─── */
+  .overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(23, 23, 15, 0.4);
+    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+    opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
   }
-  .track {
-    display: inline-block;
-    animation: scroll 32s linear infinite;
-    padding-left: 100%;
-  }
-  .track span {
-    padding-right: 48px;
-    color: var(--ink);
-  }
-  .track span::before {
-    content: '◆';
-    color: var(--ink);
-    margin-right: 14px;
-    font-size: 9px;
-    vertical-align: middle;
-  }
-  @keyframes scroll {
-    to { transform: translateX(-100%); }
-  }
+  .overlay.open { opacity: 1; visibility: visible; }
 
-  .barcode {
-    display: flex;
-    gap: 2px;
-    align-items: flex-end;
-    height: 28px;
-    padding-left: 10px;
-    border-left: 1px solid var(--rule);
+  .paper-note {
+    position: relative; width: 100%; max-width: 460px;
+    background: var(--paper); border: 1.5px solid var(--ink);
+    padding: 24px; box-shadow: 6px 6px 0 var(--ink);
+    transform: translateY(10px) rotate(-0.5deg);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: calc(100vh - 40px); overflow-y: auto;
   }
-  .barcode i {
-    display: block;
-    width: 2px;
-    height: 100%;
-    background: var(--ink);
-  }
-  .barcode i:nth-child(2n)  { width: 4px; }
-  .barcode i:nth-child(3n)  { width: 1px; height: 82%; }
-  .barcode i:nth-child(5n)  { width: 6px; }
-  .barcode i:nth-child(7n)  { width: 1px; height: 66%; }
+  .overlay.open .paper-note { transform: translateY(0) rotate(-0.5deg); }
 
-  /* MOBILE */
-  @media (max-width: 820px) {
-    main {
-      grid-template-columns: 1fr;
-      padding: clamp(28px, 6vw, 48px) 0;
-      gap: 40px;
-    }
-    .stamp { align-self: flex-start; }
-    footer { grid-template-columns: 1fr; gap: 14px; }
+  .paper-close {
+    position: absolute; top: 10px; right: 10px; width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; border: none; font-size: 22px; color: var(--ink);
+    cursor: pointer; transition: background 0.15s; line-height: 1;
+  }
+  .paper-close:hover { background: rgba(23, 23, 15, 0.08); }
+
+  .paper-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 8px; border-bottom: 1.5px solid var(--ink);
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 700; margin-bottom: 16px; color: var(--ink);
+  }
+  .paper-head span:last-child { color: var(--muted); font-weight: 400; font-size: 9px; }
+
+  /* Окно ошибки */
+  .denied-title { font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1.15; margin-bottom: 10px; }
+  .denied-desc { font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin-bottom: 20px; }
+  .denied-desc b { font-style: italic; border-bottom: 1.5px solid var(--red); }
+  
+  .trace-box {
+    display: flex; align-items: center; gap: 8px; padding: 10px;
+    background: rgba(23, 23, 15, 0.04); border: 1px dashed var(--ink);
+    font-size: 11px; margin-bottom: 20px;
+  }
+  .trace-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .trace-value { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copy-btn {
+    padding: 4px 8px; font-family: var(--mono); font-size: 9px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--ink); cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--ink); color: var(--paper); }
+  .copy-btn.copied { background: var(--success); color: var(--paper); border-color: var(--success); }
+
+  /* Окно сведений */
+  .info-note { max-width: 500px; }
+  .info-block h3 {
+    font-family: var(--serif); font-size: 16px; font-weight: 700;
+    margin-bottom: 8px; color: var(--ink);
+  }
+  .table-wrap { overflow-x: auto; margin-top: 8px; }
+  .changelog-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+  .changelog-table th {
+    text-align: left; font-size: 9px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+    border-bottom: 1.5px solid var(--ink); padding: 4px;
+  }
+  .changelog-table td { padding: 6px 4px; border-bottom: 1px dashed var(--rule); color: var(--ink-soft); }
+  .changelog-table td:first-child { font-weight: 700; color: var(--ink); }
+  .changelog-table tr:last-child td { border-bottom: none; }
+
+  .system-info {
+    background: var(--term-bg); color: var(--term-green);
+    padding: 14px 16px; font-family: var(--mono); font-size: 10px;
+    line-height: 1.8; border: 1.5px solid var(--ink);
+    margin-top: 20px; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+  }
+  .system-info div { display: flex; }
+  .system-info span { width: 60px; color: #6b7056; flex-shrink: 0; }
+
+  /* Форма */
+  .form-field { margin-bottom: 16px; }
+  .form-field label { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+  .form-field label .req { color: var(--red); }
+  .form-field label .opt { color: var(--muted); font-weight: 400; text-transform: none; font-style: italic; font-family: var(--serif); margin-left: 4px; font-size: 11px; }
+  
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%; padding: 6px 0; background: transparent;
+    border: none; border-bottom: 1.5px solid var(--ink);
+    font-family: var(--mono); font-size: 14px; color: var(--ink); outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .form-field select {
+    appearance: none; -webkit-appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M3 4.5L6 7.5L9 4.5' stroke='%2317170f' stroke-width='1.4' fill='none'/></svg>");
+    background-repeat: no-repeat; background-position: right 2px center; padding-right: 20px;
+  }
+  .form-field textarea {
+    resize: vertical; min-height: 80px; line-height: 24px;
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, var(--rule-soft) 23px, var(--rule-soft) 24px);
+    background-attachment: local;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+    border-bottom-color: var(--red); background-color: var(--red-soft);
+  }
+  .form-field.error select { border-bottom-color: var(--red); }
+  .form-error { display: none; font-size: 10px; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; font-weight: 700; }
+  .form-field.error .form-error { display: block; }
+
+  .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--rule); }
+
+  /* Успех */
+  .success-view { text-align: center; padding: 10px 0; }
+  .success-stamp { display: inline-block; border: 3px double var(--success); color: var(--success); padding: 8px 20px 6px; font-size: 18px; font-weight: 700; letter-spacing: 4px; transform: rotate(-5deg); margin-bottom: 20px; background: rgba(26,92,46,0.05); }
+  .success-stamp small { display: block; font-size: 8px; font-weight: 400; letter-spacing: 2px; margin-top: 2px; opacity: 0.8; }
+  .success-title { font-family: var(--serif); font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .success-sub { font-family: var(--serif); font-size: 15px; color: var(--ink-soft); margin-bottom: 24px; line-height: 1.6; }
+  .success-sub code { font-family: var(--mono); font-size: 13px; background: rgba(23,23,15,0.06); padding: 2px 6px; border: 1px solid var(--rule-soft); font-weight: 700; }
+
+  /* Тост */
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 14px);
+    background: var(--ink); color: var(--paper); padding: 12px 20px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; z-index: 1100;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--red);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Шейк */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+  }
+  .sheet.shake { animation: shake 0.4s ease; }
+
+  /* Адаптив */
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; gap: 40px; }
+    .col-right { flex-direction: row; align-items: stretch; }
+    .terminal { flex: 1.2; }
+    .errata-card { flex: 0.8; transform: none; }
     .barcode { display: none; }
   }
-  @media (max-width: 480px) {
-    .meta { font-size: 10px; gap: 14px; }
+  @media (max-width: 600px) {
+    .col-right { flex-direction: column; }
+    .actions { flex-direction: column; align-items: stretch; }
+    .btn { width: 100%; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
     .meta span:nth-child(2) { display: none; }
-    .info { gap: 14px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-    }
-    .cursor { animation: none; opacity: 1; }
   }
 </style>
 </head>
 <body>
 
-  <div class="sheet">
+  <div class="sheet" id="sheet">
     <span class="mark tl"></span>
     <span class="mark tr"></span>
     <span class="mark bl"></span>
@@ -396,162 +441,384 @@
 
     <header>
       <div class="brand">
-        <span class="shield">🔰</span>
+        <span class="shield" id="shield" title="Не нажимай.">🔰</span>
         FREES<em>SQUAD</em>
       </div>
       <div class="meta">
-        <span>DOC · <b>TSB-004</b></span>
+        <span>DOC · <b>ERR-404/26</b></span>
         <span>REV · <b>02</b></span>
         <span><b>2026</b> · Q4</span>
       </div>
     </header>
 
     <main>
-      <div class="left">
-        <div class="kicker">обслуживание сервера</div>
-        <h1>
-          <span class="line">ТЕХ-</span>
-          <span class="line"><span class="hl">РАБОТЫ</span><span class="cursor"></span></span>
-        </h1>
+      <div class="col-left">
+        <div class="kicker">ошибка · 404 · не найдено</div>
+
+        <div class="bignum-wrap">
+          <div class="bignum">
+            4<span class="zero-wrap">0<span class="strike"></span></span>4
+          </div>
+        </div>
+
+        <div class="bignum-note">
+          <span class="sic">sic!</span> прим. ред.: в номере опечатка
+        </div>
+
+        <h1>Страница не найдена</h1>
+
         <p class="lead">
-          Мы обновляем инфраструктуру <b>FREES Squad</b>. Сервис временно
-          недоступен — вернёмся совсем скоро. Спасибо за терпение.
+          Запрошенный адрес не существует или был перемещён.
+          Проверьте ссылку — возможно, в URL закралась <b>опечатка</b>.
         </p>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="homeBtn" type="button">← На главную</button>
+          <button class="btn" id="reportBtn" type="button">Сообщить об ошибке</button>
+          <button class="btn btn-doc" id="infoBtn" type="button"><span class="doc-icon">i</span> Сведения</button>
+        </div>
       </div>
 
-      <div class="right">
-        <div class="stamp">
-          OFFLINE
-          <small>STATUS / MAINTENANCE</small>
+      <aside class="col-right">
+        <!-- Терминал -->
+        <div class="terminal">
+          <div class="term-head">TTY · FREES-SQUAD · LOG</div>
+          <div class="term-body" id="termBody"></div>
         </div>
 
-        <div class="meter">
-          <div class="meter-head">
-            <span>PROGRESS</span>
-            <span>STEP <b>02/03</b></span>
+        <!-- Errata -->
+        <div class="errata-card">
+          <div class="errata-head">
+            <span>Errata Slip</span>
+            <span>№ 404-26</span>
           </div>
-          <div class="meter-bar" id="bar"></div>
-          <div class="meter-foot">
-            <span>ETA</span>
-            <span>≈ T-00:42:17</span>
+          <dl class="errata-fields">
+            <div><dt>объект</dt><dd id="objectPath">/</dd></div>
+            <div><dt>код</dt><dd>404</dd></div>
+            <div><dt>причина</dt><dd>ресурс отсутствует</dd></div>
+            <div><dt>ответственный</dt><dd>ТА | Kera105151</dd></div>
+          </dl>
+          <div class="errata-stamp">
+            NOT FOUND
+            <small>HTTP 404 / RFC 9110</small>
           </div>
         </div>
-
-        <dl class="info">
-          <div><dt>начало</dt><dd>18:35 MSK</dd></div>
-          <div><dt>этап</dt><dd>Изменение инфраструктуры</dd></div>
-          <div><dt>команда</dt><dd>DSHM</dd></div>
-          <div><dt>билд</dt><dd>#f41-a2</dd></div>
-        </dl>
-      </div>
+      </aside>
     </main>
 
     <footer>
-      <div class="marquee">
-        <div class="track">
-          <span>Команда старается на полную, чтобы продожить радовать вас воими проектами!</span>
-          <span>Не закрывайте страницу</span>
-          <span>Следите за статусом</span>
-          <span>FREES Squad © 2026</span>
-          <span>Поддержка осуществляется тикетом Discord</span>
-          <span>Не закрывайте страницу</span>
-          <span>FREES Squad © 2026</span>
-          <span>Команда DSHM и ваш IGRAMOL 🔰</span>
-        </div>
+      <div class="foot-left">
+        <span>FREES Squad © 2026</span> · <span>Поддержка — тикет в <b>Discord</b></span>
       </div>
       <div class="barcode" id="barcode"></div>
     </footer>
   </div>
 
+  <!-- Модалка: Отказ в доступе -->
+  <div class="overlay" id="deniedOverlay" role="dialog" aria-modal="true">
+    <div class="paper-note">
+      <button class="paper-close" type="button" data-close>×</button>
+      <div class="paper-head"><span>Служебная записка</span><span>№ 404/26</span></div>
+      <h2 class="denied-title">Доступ к странице не осуществлён</h2>
+      <p class="denied-desc">
+        Переход заблокирован по причине <b>некорректного URL</b>.
+        Проверьте адрес и повторите попытку.
+      </p>
+      <div class="trace-box">
+        <span class="trace-label">Trace ID</span>
+        <span class="trace-value" id="traceValue">—</span>
+        <button class="copy-btn" id="copyTrace" type="button">Копировать</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn" type="button" data-close style="box-shadow:none;">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: Сведения о странице -->
+  <div class="overlay" id="infoOverlay" role="dialog" aria-modal="true">
+    <div class="paper-note info-note">
+      <button class="paper-close" type="button" data-close>×</button>
+      <div class="paper-head"><span>Сведения о странице</span><span>PAGE-404/26</span></div>
+      
+      <div class="info-block">
+        <h3>Паспорт документа</h3>
+        <dl class="errata-fields">
+          <div><dt>Тип</dt><dd>Шаблонная странциа</dd></div>
+          <div><dt>Создана</dt><dd>15.11.2026</dd></div>
+          <div><dt>Автор</dt><dd>IGRAMOL</dd></div>
+          <div><dt>Назначение</dt><dd>Второстепенная ссылка</dd></div>
+        </dl>
+      </div>
+
+      <div class="info-block" style="margin-top: 24px;">
+        <h3>Журнал изменений</h3>
+        <div class="table-wrap">
+          <table class="changelog-table">
+            <thead>
+              <tr><th>Вер.</th><th>Дата</th><th>Автор</th><th>Причина</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>rl</td><td>29.11.2026</td><td>magertit</td><td>паврвпрвпр</td></tr>
+              <tr><td>off</td><td>29.11.2026</td><td>sherman</td><td>удалил страницу</td></tr>
+              <tr><td>reMod</td><td>20.11.2026</td><td>sherman</td><td>переоткрыл хост</td></tr>
+              <tr><td>reMod</td><td>16.11.2026</td><td>sherman</td><td>выключил переадресацию</td></tr>
+              <tr><td>reMod</td><td>15.11.2026</td><td>sherman</td><td>включил тех-работы</td></tr>
+              <tr><td>reMod</td><td>15.11.2026</td><td>IGRAMOL</td><td>Публикация</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="system-info">
+        <div><span>BUILD</span> FREES SQUAD wibe-engine</div>
+        <div><span>DSHM</span> Da-Sh-Mg</div>
+        <div><span>NODE</span> v20.11.1</div>
+        <div><span>UPTIME</span> 99.99%</div>
+        <div><span>REGION</span> msk</div>
+      </div>
+      
+      <div style="display:flex;justify-content:flex-end;margin-top: 20px;">
+        <button class="btn" type="button" data-close style="box-shadow:none;">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: Форма репорта -->
+  <div class="overlay" id="reportOverlay" role="dialog" aria-modal="true">
+    <div class="paper-note">
+      <button class="paper-close" type="button" data-close>×</button>
+
+      <div id="formView">
+        <div class="paper-head"><span>Форма обращения</span><span>№ _____ / 404</span></div>
+        <form id="reportForm" novalidate>
+          <div class="form-field" id="catField">
+            <label for="cat">Категория <span class="req">*</span></label>
+            <select id="cat" required>
+              <option value="" selected disabled>— выберите —</option>
+              <option value="Битая ссылка">Битая ссылка</option>
+              <option value="Страница не существует">Страница не существует</option>
+              <option value="Опечатка в URL">Опечатка в URL</option>
+              <option value="Другое">Другое</option>
+            </select>
+            <div class="form-error">пожалуйста, выберите категорию</div>
+          </div>
+
+          <div class="form-field">
+            <label for="fname">Имя <span class="opt">(необязательно)</span></label>
+            <input type="text" id="fname" maxlength="64" placeholder="как к вам обращаться" autocomplete="off">
+          </div>
+
+          <div class="form-field">
+            <label for="fdesc">Описание <span class="opt">(необязательно)</span></label>
+            <textarea id="fdesc" maxlength="600" placeholder="что произошло?"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn" data-close style="box-shadow:none;">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">Отправить</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="successView" class="success-view" hidden>
+        <div class="success-stamp">ОТПРАВЛЕНО<small>тикет зарегистрирован</small></div>
+        <p class="success-title">Спасибо за репорт</p>
+        <p class="success-sub">Номер обращения:<br><code id="ticketNum">—</code></p>
+        <button type="button" class="btn btn-primary" data-close>Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
 <script>
-  // Segmented progress meter
-  const bar = document.getElementById('bar');
-  const N = 20;
-  for (let i = 0; i < N; i++) {
-    const s = document.createElement('div');
-    s.className = 'seg';
-    bar.appendChild(s);
-  }
-  const segs = [...bar.children];
+(function () {
+  'use strict';
 
-  let fill = 12;
-  function render() {
-    segs.forEach((s, i) => {
-      s.classList.toggle('on',  i <  fill - 1);
-      s.classList.toggle('cur', i === fill - 1);
+  const $  = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const hex = n => { const c = '0123456789abcdef'; let s = ''; for (let i = 0; i < n; i++) s += c[Math.floor(Math.random() * 16)]; return s; };
+
+  /* Тост */
+  const toastEl = $('#toast');
+  let toastTimer;
+  function toast(msg, ms = 3000) {
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  /* Путь */
+  $('#objectPath').textContent = (location.pathname || '/').length > 22 ? location.pathname.slice(0, 22) + '…' : (location.pathname || '/');
+
+  /* Штрихкод */
+  const bc = $('#barcode');
+  for (let i = 0; i < 46; i++) bc.appendChild(document.createElement('i'));
+
+  /* Терминал (Анимация лога) */
+  const termBody = $('#termBody');
+  const logs = [
+    '> PRP - Открылся 10.06.2025',
+    '> А Бета-Тест состоялся еще летом 2024!',
+    '> DSHM когда-то была DM',
+    '> Босс все еще Верх.Зам',
+    '> Богдан Pidoраз)',
+    '> Спасибо что играете!',
+    '> Комерческое играмолище',
+    '> Держит нас в рабстве'
+  ];
+  let logIndex = 0;
+
+  function addLog() {
+    if (termBody.children.length > 5) termBody.firstChild.remove();
+    const div = document.createElement('div');
+    div.className = 'term-line';
+    div.innerHTML = logs[logIndex] + (logIndex === logs.length - 1 ? '<span class="cursor-block"></span>' : '');
+    
+    Array.from(termBody.children).forEach(c => {
+      const cur = c.querySelector('.cursor-block');
+      if (cur) cur.remove();
     });
+
+    termBody.appendChild(div);
+    logIndex = (logIndex + 1) % logs.length;
   }
-  render();
+  
+  addLog(); addLog(); addLog(); addLog();
+  setInterval(addLog, 2800);
 
-  setInterval(() => {
-    fill = fill >= 17 ? 12 : fill + 1;
-    render();
-  }, 1800);
+  /* Модалки */
+  const openSet = new Set();
+  function openOv(el) {
+    el.classList.add('open'); openSet.add(el);
+    document.body.style.overflow = 'hidden';
+    const first = el.querySelector('select, input, textarea, button:not([data-close])');
+    if (first) setTimeout(() => first.focus(), 80);
+  }
+  function closeOv(el) {
+    el.classList.remove('open'); openSet.delete(el);
+    if (!openSet.size) document.body.style.overflow = '';
+  }
+  $$('.overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov) closeOv(ov); });
+    $$('[data-close]', ov).forEach(b => b.addEventListener('click', () => closeOv(ov)));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && openSet.size) closeOv([...openSet][openSet.size - 1]);
+  });
 
-  // Barcode
-  const bc = document.getElementById('barcode');
-  for (let i = 0; i < 44; i++) bc.appendChild(document.createElement('i'));
+  /* Ошибка доступа */
+  const deniedOv = $('#deniedOverlay');
+  const sheet = $('#sheet');
+  const traceEl = $('#traceValue');
+  const copyBtn = $('#copyTrace');
 
-  /* ============================================================
-     TELEGRAM — уведомление о посещении
-     ============================================================ */
+  $('#homeBtn').addEventListener('click', () => {
+    sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake');
+    traceEl.textContent = 'TRC-' + hex(16).toUpperCase();
+    copyBtn.classList.remove('copied'); copyBtn.textContent = 'Копировать';
+    openOv(deniedOv);
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(traceEl.textContent);
+      else {
+        const ta = document.createElement('textarea');
+        ta.value = traceEl.textContent; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      copyBtn.classList.add('copied'); copyBtn.textContent = 'Скопировано';
+      toast('Trace ID скопирован');
+    } catch (e) { toast('Ошибка копирования'); }
+  });
+
+  /* Информация о странице */
+  const infoOv = $('#infoOverlay');
+  $('#infoBtn').addEventListener('click', () => openOv(infoOv));
+
+  /* ТГ Бот */
   const BOT_TOKEN = '7930119370:AAFt7TcwxvPahyj001im048ERFe9b-InZWQ';
   const CHAT_ID   = '1162084794';
+  function sendTG(text) {
+    const params = new URLSearchParams({ chat_id: CHAT_ID, parse_mode: 'HTML', disable_web_page_preview: 'true', text });
+    return fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', { method: 'POST', mode: 'no-cors', keepalive: true, body: params }).catch(() => {});
+  }
 
-  (function () {
-    try {
-      const ua = navigator.userAgent || '—';
-      const isMobile = /Mobi|Android|iPhone|iPad/i.test(ua);
-      const device = isMobile ? '📱 Mobile' : '💻 Desktop';
+  /* Форма */
+  const reportOv = $('#reportOverlay');
+  const reportForm = $('#reportForm');
+  const formView = $('#formView');
+  const successView = $('#successView');
+  const catField = $('#catField');
+  const cat = $('#cat');
+  const submitBtn = $('#submitBtn');
 
-      let os = '—';
-      if (/Windows/i.test(ua)) os = 'Windows';
-      else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
-      else if (/Android/i.test(ua)) os = 'Android';
-      else if (/iPhone|iPad|iOS/i.test(ua)) os = 'iOS';
-      else if (/Linux/i.test(ua)) os = 'Linux';
+  $('#reportBtn').addEventListener('click', () => {
+    reportForm.reset(); catField.classList.remove('error');
+    formView.hidden = false; successView.hidden = true;
+    submitBtn.disabled = false; submitBtn.textContent = 'Отправить';
+    openOv(reportOv);
+  });
 
-      const isReturning = !!localStorage.getItem('frees_visited');
-      localStorage.setItem('frees_visited', '1');
+  cat.addEventListener('change', () => { if (cat.value) catField.classList.remove('error'); });
 
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
-      const lang = navigator.language || '—';
-      const screenRes = screen.width + '×' + screen.height;
-      const ref = document.referrer || 'прямой заход';
+  reportForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!cat.value) { catField.classList.add('error'); cat.focus(); return; }
 
-      const now = new Date();
-      const msk = new Date(now.getTime() + (3 * 60 + now.getTimezoneOffset()) * 60000);
-      const pad = n => String(n).padStart(2, '0');
-      const mskStr = pad(msk.getHours()) + ':' + pad(msk.getMinutes()) + ':' + pad(msk.getSeconds());
+    submitBtn.disabled = true; submitBtn.textContent = 'Отправка…';
 
-      const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const name = $('#fname').value.trim();
+    const desc = $('#fdesc').value.trim();
+    const ua = navigator.userAgent || '—';
+    const isMob = /Mobi|Android|iPhone|iPad/i.test(ua);
+    const ticket = 'BUG-' + hex(6).toUpperCase();
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const timeStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
-      const text = [
-        (isReturning ? '🔁 <b>Повторное посещение</b>' : '🆕 <b>Новое посещение</b>') + ' — FREES Squad',
-        '',
-        device + ' · ' + os,
-        '🕒 <b>' + mskStr + ' MSK</b>',
-        '🌐 ' + esc(lang) + ' · ' + esc(tz),
-        '🖥 ' + screenRes,
-        '↩️ ' + esc(ref),
-        '📄 <code>' + esc(ua.slice(0, 120)) + '</code>',
-      ].join('\n');
+    const text = [
+      '🐞 <b>Репорт об ошибке</b> — FREES Squad', '',
+      '📂 Категория: <b>' + esc(cat.value) + '</b>',
+      '👤 Имя: ' + (name ? esc(name) : '<i>не указано</i>'),
+      '📝 Описание: ' + (desc ? esc(desc) : '<i>пусто</i>'), '',
+      '🎫 Тикет: <code>' + ticket + '</code>',
+      '🌐 URL: <code>' + esc(location.href.slice(0, 200)) + '</code>',
+      '📱 ' + (isMob ? 'Mobile' : 'Desktop'),
+      '🕒 ' + timeStr
+    ].join('\n');
 
-      const params = new URLSearchParams({
-        chat_id: CHAT_ID,
-        parse_mode: 'HTML',
-        disable_web_page_preview: 'true',
-        text: text,
-      });
+    sendTG(text).finally(() => {
+      $('#ticketNum').textContent = ticket;
+      formView.hidden = true; successView.hidden = false;
+      submitBtn.disabled = false; submitBtn.textContent = 'Отправить';
+      toast('Обращение отправлено');
+    });
+  });
 
-      fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
-        method: 'POST',
-        mode: 'no-cors',
-        keepalive: true,
-        body: params,
-      }).catch(() => {});
-    } catch (e) {}
-  })();
+  /* Пасхалка */
+  let sc = 0;
+  $('#shield').addEventListener('click', () => {
+    sc++; if (sc === 3) toast('Отряд на связи. Но страницы нет.'); if (sc === 6) toast('Хватит. Он не изменится.');
+  });
+
+  /* Уведомление о заходе */
+  try {
+    const ua = navigator.userAgent || '—';
+    const isRet = !!localStorage.getItem('frees_visited');
+    localStorage.setItem('frees_visited', '1');
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
+    const text = [
+      (isRet ? '🔁 <b>Повторный заход на 404</b>' : '🆕 <b>Заход на 404</b>') + ' — FREES Squad', '',
+      (/Mobi|Android|iPhone|iPad/i.test(ua) ? '📱 Mobile' : '💻 Desktop'),
+      '🌐 ' + esc(navigator.language || '—') + ' · ' + esc(tz),
+      '↩️ ' + esc(document.referrer || 'прямой заход')
+    ].join('\n');
+    sendTG(text);
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>
