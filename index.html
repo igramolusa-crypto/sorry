@@ -17,7 +17,7 @@
     --term-bg: #141410;
     --term-green: #a3b800;
     --success: #1a5c2e;
-    
+
     --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
     --serif: Georgia, 'Times New Roman', 'PT Serif', serif;
   }
@@ -37,7 +37,6 @@
     display: flex;
   }
 
-  /* Текстура бумаги */
   body::after {
     content: '';
     position: fixed;
@@ -49,7 +48,6 @@
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 
-  /* ─── ЛИСТ ─── */
   .sheet {
     width: 100%;
     max-width: 1120px;
@@ -62,7 +60,6 @@
     background: transparent;
   }
 
-  /* Метки совмещения */
   .mark { position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 5; }
   .mark::before, .mark::after { content: ''; position: absolute; background: var(--ink); }
   .mark::before { top: 50%; left: 0; right: 0; height: 1px; }
@@ -72,7 +69,6 @@
   .mark.bl { bottom: -8px; left: -8px; }
   .mark.br { bottom: -8px; right: -8px; }
 
-  /* Линейка слева */
   .sheet::before {
     content: '';
     position: absolute;
@@ -82,7 +78,6 @@
     pointer-events: none;
   }
 
-  /* ─── ШАПКА ─── */
   header {
     display: flex; justify-content: space-between; align-items: baseline;
     gap: 16px; flex-wrap: wrap; padding-bottom: 12px;
@@ -99,7 +94,6 @@
   .meta { display: flex; gap: 20px; color: var(--muted); }
   .meta b { color: var(--ink); font-weight: 700; }
 
-  /* ─── ОСНОВНАЯ СЕТКА ─── */
   main {
     flex: 1;
     display: grid;
@@ -111,7 +105,6 @@
     z-index: 2;
   }
 
-  /* ─── ЛЕВАЯ КОЛОНКА ─── */
   .col-left { display: flex; flex-direction: column; }
 
   .kicker {
@@ -121,10 +114,7 @@
   }
   .kicker::before { content: ''; width: 30px; height: 1.5px; background: var(--ink); }
 
-  .bignum-wrap {
-    position: relative; display: inline-block;
-    margin-bottom: 8px; align-self: flex-start;
-  }
+  .bignum-wrap { position: relative; display: inline-block; margin-bottom: 8px; align-self: flex-start; }
 
   .bignum {
     font-family: var(--serif); font-weight: 700;
@@ -142,9 +132,7 @@
     opacity: 0.85; pointer-events: none;
   }
 
-  .bignum-note {
-    font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-bottom: 32px;
-  }
+  .bignum-note { font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-bottom: 32px; }
   .bignum-note .sic {
     display: inline-block; color: var(--red); font-weight: 700; font-style: italic;
     font-family: var(--serif); font-size: 15px; margin-right: 4px; transform: rotate(-3deg);
@@ -179,22 +167,13 @@
   .btn-primary { background: var(--ink); color: var(--paper); }
   .btn-primary:hover { background: #2a2a1e; }
 
-  /* Кнопка сведений (пунктирная) */
-  .btn-doc {
-    border: 1.5px dashed var(--ink); box-shadow: none;
-    background: transparent; color: var(--ink); padding: 12px 16px;
-  }
-  .btn-doc:hover {
-    background: rgba(23, 23, 15, 0.06); box-shadow: none;
-    transform: translate(0, 0);
-  }
+  .btn-doc { border: 1.5px dashed var(--ink); box-shadow: none; background: transparent; color: var(--ink); padding: 12px 16px; }
+  .btn-doc:hover { background: rgba(23, 23, 15, 0.06); box-shadow: none; transform: translate(0, 0); }
   .btn-doc:active { transform: translateY(1px); box-shadow: none; }
   .btn-doc .doc-icon { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 15px; margin-right: 2px; }
 
-  /* ─── ПРАВАЯ КОЛОНКА ─── */
   .col-right { display: flex; flex-direction: column; gap: 24px; width: 100%; }
 
-  /* Терминал */
   .terminal {
     background: var(--term-bg); border: 1.5px solid var(--ink);
     box-shadow: 4px 4px 0 rgba(23, 23, 15, 0.15);
@@ -218,7 +197,7 @@
     opacity: 0; transform: translateY(5px);
   }
   @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
-  
+
   .cursor-block {
     display: inline-block; width: 7px; height: 13px;
     background: var(--term-green); vertical-align: middle;
@@ -226,7 +205,6 @@
   }
   @keyframes blink { 50% { opacity: 0; } }
 
-  /* Errata Slip */
   .errata-card {
     position: relative; background: rgba(255, 255, 255, 0.2);
     border: 1.5px solid var(--ink); padding: 16px 18px 18px;
@@ -239,7 +217,7 @@
     font-weight: 700; color: var(--ink); margin-bottom: 4px;
   }
   .errata-head span:last-child { color: var(--muted); font-weight: 400; letter-spacing: 1px; }
-  
+
   .errata-fields { display: flex; flex-direction: column; }
   .errata-fields > div {
     display: grid; grid-template-columns: 90px 1fr; gap: 10px;
@@ -248,7 +226,7 @@
   .errata-fields > div:last-child { border-bottom: none; }
   .errata-fields dt { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
   .errata-fields dd { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--ink); word-break: break-word; }
-  
+
   .errata-stamp {
     display: inline-block; border: 2px solid var(--red); color: var(--red);
     padding: 4px 10px 2px; font-family: var(--mono); font-size: 10px; font-weight: 700;
@@ -257,7 +235,6 @@
   }
   .errata-stamp small { display: block; font-size: 7px; letter-spacing: 1px; font-weight: 400; margin-top: 2px; opacity: 0.8; }
 
-  /* ─── ПОДВАЛ ─── */
   footer {
     border-top: 1.5px solid var(--ink); padding-top: 14px;
     display: flex; justify-content: space-between; align-items: center;
@@ -271,7 +248,6 @@
   .barcode i:nth-child(3n) { width: 1px; height: 80%; }
   .barcode i:nth-child(5n) { width: 5px; }
 
-  /* ─── МОДАЛЬНЫЕ ОКНА ─── */
   .overlay {
     position: fixed; inset: 0; z-index: 1000;
     display: flex; align-items: center; justify-content: center;
@@ -307,11 +283,10 @@
   }
   .paper-head span:last-child { color: var(--muted); font-weight: 400; font-size: 9px; }
 
-  /* Окно ошибки */
   .denied-title { font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1.15; margin-bottom: 10px; }
   .denied-desc { font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin-bottom: 20px; }
   .denied-desc b { font-style: italic; border-bottom: 1.5px solid var(--red); }
-  
+
   .trace-box {
     display: flex; align-items: center; gap: 8px; padding: 10px;
     background: rgba(23, 23, 15, 0.04); border: 1px dashed var(--ink);
@@ -327,12 +302,8 @@
   .copy-btn:hover { background: var(--ink); color: var(--paper); }
   .copy-btn.copied { background: var(--success); color: var(--paper); border-color: var(--success); }
 
-  /* Окно сведений */
   .info-note { max-width: 500px; }
-  .info-block h3 {
-    font-family: var(--serif); font-size: 16px; font-weight: 700;
-    margin-bottom: 8px; color: var(--ink);
-  }
+  .info-block h3 { font-family: var(--serif); font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
   .table-wrap { overflow-x: auto; margin-top: 8px; }
   .changelog-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
   .changelog-table th {
@@ -353,12 +324,11 @@
   .system-info div { display: flex; }
   .system-info span { width: 60px; color: #6b7056; flex-shrink: 0; }
 
-  /* Форма */
   .form-field { margin-bottom: 16px; }
   .form-field label { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
   .form-field label .req { color: var(--red); }
   .form-field label .opt { color: var(--muted); font-weight: 400; text-transform: none; font-style: italic; font-family: var(--serif); margin-left: 4px; font-size: 11px; }
-  
+
   .form-field input, .form-field select, .form-field textarea {
     width: 100%; padding: 6px 0; background: transparent;
     border: none; border-bottom: 1.5px solid var(--ink);
@@ -384,7 +354,6 @@
 
   .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--rule); }
 
-  /* Успех */
   .success-view { text-align: center; padding: 10px 0; }
   .success-stamp { display: inline-block; border: 3px double var(--success); color: var(--success); padding: 8px 20px 6px; font-size: 18px; font-weight: 700; letter-spacing: 4px; transform: rotate(-5deg); margin-bottom: 20px; background: rgba(26,92,46,0.05); }
   .success-stamp small { display: block; font-size: 8px; font-weight: 400; letter-spacing: 2px; margin-top: 2px; opacity: 0.8; }
@@ -392,7 +361,6 @@
   .success-sub { font-family: var(--serif); font-size: 15px; color: var(--ink-soft); margin-bottom: 24px; line-height: 1.6; }
   .success-sub code { font-family: var(--mono); font-size: 13px; background: rgba(23,23,15,0.06); padding: 2px 6px; border: 1px solid var(--rule-soft); font-weight: 700; }
 
-  /* Тост */
   #toast {
     position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 14px);
     background: var(--ink); color: var(--paper); padding: 12px 20px;
@@ -403,7 +371,6 @@
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* Шейк */
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-4px); }
@@ -413,7 +380,6 @@
   }
   .sheet.shake { animation: shake 0.4s ease; }
 
-  /* Адаптив */
   @media (max-width: 860px) {
     main { grid-template-columns: 1fr; gap: 40px; }
     .col-right { flex-direction: row; align-items: stretch; }
@@ -480,13 +446,11 @@
       </div>
 
       <aside class="col-right">
-        <!-- Терминал -->
         <div class="terminal">
           <div class="term-head">TTY · FREES-SQUAD · LOG</div>
           <div class="term-body" id="termBody"></div>
         </div>
 
-        <!-- Errata -->
         <div class="errata-card">
           <div class="errata-head">
             <span>Errata Slip</span>
@@ -514,7 +478,6 @@
     </footer>
   </div>
 
-  <!-- Модалка: Отказ в доступе -->
   <div class="overlay" id="deniedOverlay" role="dialog" aria-modal="true">
     <div class="paper-note">
       <button class="paper-close" type="button" data-close>×</button>
@@ -535,16 +498,15 @@
     </div>
   </div>
 
-  <!-- Модалка: Сведения о странице -->
   <div class="overlay" id="infoOverlay" role="dialog" aria-modal="true">
     <div class="paper-note info-note">
       <button class="paper-close" type="button" data-close>×</button>
       <div class="paper-head"><span>Сведения о странице</span><span>PAGE-404/26</span></div>
-      
+
       <div class="info-block">
         <h3>Паспорт документа</h3>
         <dl class="errata-fields">
-          <div><dt>Тип</dt><dd>Шаблонная странциа</dd></div>
+          <div><dt>Тип</dt><dd>Шаблонная страница</dd></div>
           <div><dt>Создана</dt><dd>15.11.2026</dd></div>
           <div><dt>Автор</dt><dd>IGRAMOL</dd></div>
           <div><dt>Назначение</dt><dd>Второстепенная ссылка</dd></div>
@@ -577,14 +539,13 @@
         <div><span>UPTIME</span> 99.99%</div>
         <div><span>REGION</span> msk</div>
       </div>
-      
+
       <div style="display:flex;justify-content:flex-end;margin-top: 20px;">
         <button class="btn" type="button" data-close style="box-shadow:none;">Закрыть</button>
       </div>
     </div>
   </div>
 
-  <!-- Модалка: Форма репорта -->
   <div class="overlay" id="reportOverlay" role="dialog" aria-modal="true">
     <div class="paper-note">
       <button class="paper-close" type="button" data-close>×</button>
@@ -640,8 +601,128 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const hex = n => { const c = '0123456789abcdef'; let s = ''; for (let i = 0; i < n; i++) s += c[Math.floor(Math.random() * 16)]; return s; };
+  const pad = n => String(n).padStart(2, '0');
+  const isMobile = () => /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
 
-  /* Тост */
+  /* ════════════════ БОТ ════════════════ */
+  const BOT_TOKEN = '7930119370:AAFt7TcwxvPahyj001im048ERFe9b-InZWQ';
+  const CHAT_ID   = '1162084794';
+  const TG_URL    = 'https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
+
+  function sendTG(text) {
+    const body = new URLSearchParams({
+      chat_id: CHAT_ID,
+      parse_mode: 'HTML',
+      disable_web_page_preview: 'true',
+      text: String(text).slice(0, 4000)
+    });
+    // sendBeacon переживает закрытие вкладки — приоритетный способ
+    if (navigator.sendBeacon) {
+      try { if (navigator.sendBeacon(TG_URL, body)) return Promise.resolve(); } catch (e) {}
+    }
+    return fetch(TG_URL, {
+      method: 'POST', mode: 'no-cors', keepalive: true, body
+    }).catch(() => {});
+  }
+
+  /* ════════════════ ТРЕКЕР ════════════════ */
+  const SESSION_ID    = 'S-' + hex(6).toUpperCase();
+  const SESSION_START = Date.now();
+  const trackQueue    = [];
+  let trackTimer      = null;
+
+  function track(type, data) {
+    try {
+      trackQueue.push({ t: type, d: data || {}, ts: Date.now() });
+      scheduleFlush();
+    } catch (e) {}
+  }
+
+  function scheduleFlush() {
+    if (trackTimer) return;
+    trackTimer = setTimeout(() => flushTrack(), 4000);
+  }
+
+  function fmtEvent(e) {
+    const d = e.d || {};
+    switch (e.t) {
+      case 'click':       return '🖱 клик: ' + (d.label || '?');
+      case 'modal_open':  return '📂 открыл «' + d.name + '»';
+      case 'modal_close': return '📁 закрыл «' + d.name + '»';
+      case 'focus':       return '⌨ фокус → ' + d.field;
+      case 'change':      return '✏ ' + d.field + ' → «' + d.value + '»';
+      case 'submit':      return '📨 отправил форму (кат.: ' + (d.cat || '—') + ')';
+      case 'copy':        return '📋 скопировал ' + d.what;
+      case 'shield':      return '🛡 щит x' + d.count;
+      case 'scroll':      return '📜 прочитал ' + d.pct + '%';
+      case 'visibility':  return d.state === 'hidden' ? '👁 ушёл со вкладки' : '👁 вернулся на вкладку';
+      case 'unload':      return '🚪 вышел через ' + d.seconds + 'с';
+      case 'error':       return '❌ ошибка: ' + d.message;
+      default:            return e.t + ' ' + JSON.stringify(d);
+    }
+  }
+
+  function flushTrack(force) {
+    if (!trackQueue.length) { clearTimeout(trackTimer); trackTimer = null; return; }
+    if (!force && trackQueue.length < 6) { scheduleFlush(); return; }
+    const batch = trackQueue.splice(0, 30);
+    clearTimeout(trackTimer); trackTimer = null;
+    const head = '📊 <b>Действия</b> [' + SESSION_ID + '] · ' + batch.length + ' соб.';
+    const body = batch.map(e => '· ' + fmtEvent(e)).join('\n');
+    sendTG(head + '\n' + body);
+    if (trackQueue.length) scheduleFlush();
+  }
+
+  function describeEl(el) {
+    if (!el) return '?';
+    const tag = el.tagName.toLowerCase();
+    const id  = el.id ? '#' + el.id : '';
+    let cls = '';
+    if (el.className && typeof el.className === 'string') {
+      const parts = el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2);
+      if (parts.length) cls = '.' + parts.join('.');
+    }
+    const text = (el.getAttribute('aria-label') || el.textContent || '')
+      .trim().replace(/\s+/g, ' ').slice(0, 40);
+    return tag + id + cls + (text ? ' «' + text + '»' : '');
+  }
+
+  /* Клики по любым кнопкам/ссылкам */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('button, a, [role="button"], .shield');
+    if (el) track('click', { label: describeEl(el) });
+  }, true);
+
+  /* Скролл (только вехи 25/50/75/100) */
+  let scrollMax = 0;
+  window.addEventListener('scroll', () => {
+    const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.round(((window.scrollY) / total) * 100));
+    const next = [25, 50, 75, 100].find(m => pct >= m && m > scrollMax);
+    if (next) { scrollMax = next; track('scroll', { pct: next }); }
+  }, { passive: true });
+
+  /* Видимость вкладки */
+  document.addEventListener('visibilitychange', () => {
+    track('visibility', { state: document.hidden ? 'hidden' : 'visible' });
+    if (document.hidden) flushTrack(true);
+  });
+
+  /* Уход со страницы */
+  window.addEventListener('pagehide', () => {
+    track('unload', { seconds: Math.round((Date.now() - SESSION_START) / 1000) });
+    flushTrack(true);
+  });
+
+  /* Ошибки JS */
+  window.addEventListener('error', e => {
+    track('error', { message: (e.message || '') + ' @ ' + (e.filename || '?') + ':' + (e.lineno || 0) });
+  });
+  window.addEventListener('unhandledrejection', e => {
+    track('error', { message: 'promise: ' + ((e.reason && e.reason.message) || e.reason || '?') });
+  });
+
+  /* ════════════════ ТОСТ ════════════════ */
   const toastEl = $('#toast');
   let toastTimer;
   function toast(msg, ms = 3000) {
@@ -649,14 +730,14 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
   }
 
-  /* Путь */
-  $('#objectPath').textContent = (location.pathname || '/').length > 22 ? location.pathname.slice(0, 22) + '…' : (location.pathname || '/');
+  /* ════════════════ UI ════════════════ */
+  $('#objectPath').textContent = (location.pathname || '/').length > 22
+    ? location.pathname.slice(0, 22) + '…' : (location.pathname || '/');
 
-  /* Штрихкод */
   const bc = $('#barcode');
   for (let i = 0; i < 46; i++) bc.appendChild(document.createElement('i'));
 
-  /* Терминал (Анимация лога) */
+  /* Терминал */
   const termBody = $('#termBody');
   const logs = [
     '> PRP - Открылся 10.06.2025',
@@ -675,31 +756,33 @@
     const div = document.createElement('div');
     div.className = 'term-line';
     div.innerHTML = logs[logIndex] + (logIndex === logs.length - 1 ? '<span class="cursor-block"></span>' : '');
-    
     Array.from(termBody.children).forEach(c => {
       const cur = c.querySelector('.cursor-block');
       if (cur) cur.remove();
     });
-
     termBody.appendChild(div);
     logIndex = (logIndex + 1) % logs.length;
   }
-  
   addLog(); addLog(); addLog(); addLog();
   setInterval(addLog, 2800);
 
-  /* Модалки */
+  /* ════════════════ МОДАЛКИ ════════════════ */
   const openSet = new Set();
+
   function openOv(el) {
     el.classList.add('open'); openSet.add(el);
     document.body.style.overflow = 'hidden';
+    track('modal_open', { name: el.id || 'modal' });
     const first = el.querySelector('select, input, textarea, button:not([data-close])');
     if (first) setTimeout(() => first.focus(), 80);
   }
+
   function closeOv(el) {
     el.classList.remove('open'); openSet.delete(el);
+    track('modal_close', { name: el.id || 'modal' });
     if (!openSet.size) document.body.style.overflow = '';
   }
+
   $$('.overlay').forEach(ov => {
     ov.addEventListener('click', e => { if (e.target === ov) closeOv(ov); });
     $$('[data-close]', ov).forEach(b => b.addEventListener('click', () => closeOv(ov)));
@@ -710,9 +793,9 @@
 
   /* Ошибка доступа */
   const deniedOv = $('#deniedOverlay');
-  const sheet = $('#sheet');
-  const traceEl = $('#traceValue');
-  const copyBtn = $('#copyTrace');
+  const sheet    = $('#sheet');
+  const traceEl  = $('#traceValue');
+  const copyBtn  = $('#copyTrace');
 
   $('#homeBtn').addEventListener('click', () => {
     sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake');
@@ -723,37 +806,36 @@
 
   copyBtn.addEventListener('click', async () => {
     try {
-      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(traceEl.textContent);
-      else {
+      const val = traceEl.textContent;
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(val);
+      } else {
         const ta = document.createElement('textarea');
-        ta.value = traceEl.textContent; ta.style.cssText = 'position:fixed;opacity:0';
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        ta.value = val; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
       }
       copyBtn.classList.add('copied'); copyBtn.textContent = 'Скопировано';
       toast('Trace ID скопирован');
-    } catch (e) { toast('Ошибка копирования'); }
+      track('copy', { what: 'trace ' + val });
+    } catch (e) {
+      toast('Ошибка копирования');
+      track('error', { message: 'copy: ' + e.message });
+    }
   });
 
-  /* Информация о странице */
+  /* Сведения */
   const infoOv = $('#infoOverlay');
   $('#infoBtn').addEventListener('click', () => openOv(infoOv));
 
-  /* ТГ Бот */
-  const BOT_TOKEN = '7930119370:AAFt7TcwxvPahyj001im048ERFe9b-InZWQ';
-  const CHAT_ID   = '1162084794';
-  function sendTG(text) {
-    const params = new URLSearchParams({ chat_id: CHAT_ID, parse_mode: 'HTML', disable_web_page_preview: 'true', text });
-    return fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', { method: 'POST', mode: 'no-cors', keepalive: true, body: params }).catch(() => {});
-  }
-
-  /* Форма */
-  const reportOv = $('#reportOverlay');
+  /* ════════════════ ФОРМА ════════════════ */
+  const reportOv   = $('#reportOverlay');
   const reportForm = $('#reportForm');
-  const formView = $('#formView');
-  const successView = $('#successView');
-  const catField = $('#catField');
-  const cat = $('#cat');
-  const submitBtn = $('#submitBtn');
+  const formView   = $('#formView');
+  const successView= $('#successView');
+  const catField   = $('#catField');
+  const cat        = $('#cat');
+  const submitBtn  = $('#submitBtn');
 
   $('#reportBtn').addEventListener('click', () => {
     reportForm.reset(); catField.classList.remove('error');
@@ -762,21 +844,41 @@
     openOv(reportOv);
   });
 
-  cat.addEventListener('change', () => { if (cat.value) catField.classList.remove('error'); });
+  cat.addEventListener('change', () => {
+    if (cat.value) catField.classList.remove('error');
+    track('change', { field: 'cat', value: cat.value });
+  });
+
+  /* Отслеживание фокуса/ввода в полях формы */
+  function wireField(el) {
+    let focused = false;
+    el.addEventListener('focus', () => {
+      if (focused) return;
+      focused = true;
+      track('focus', { field: el.id || el.tagName.toLowerCase() });
+    });
+    let last = el.value;
+    el.addEventListener('change', () => {
+      if (el.value === last) return;
+      last = el.value;
+      track('change', { field: el.id, value: el.value.slice(0, 60) });
+    });
+  }
+  ['#fname', '#fdesc'].forEach(sel => { const el = $(sel); if (el) wireField(el); });
 
   reportForm.addEventListener('submit', e => {
     e.preventDefault();
     if (!cat.value) { catField.classList.add('error'); cat.focus(); return; }
 
     submitBtn.disabled = true; submitBtn.textContent = 'Отправка…';
+    track('submit', { cat: cat.value });
+    flushTrack(true);
 
     const name = $('#fname').value.trim();
     const desc = $('#fdesc').value.trim();
-    const ua = navigator.userAgent || '—';
-    const isMob = /Mobi|Android|iPhone|iPad/i.test(ua);
+    const ua   = navigator.userAgent || '—';
     const ticket = 'BUG-' + hex(6).toUpperCase();
-    const now = new Date();
-    const pad = n => String(n).padStart(2, '0');
+    const now    = new Date();
     const timeStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
     const text = [
@@ -785,8 +887,9 @@
       '👤 Имя: ' + (name ? esc(name) : '<i>не указано</i>'),
       '📝 Описание: ' + (desc ? esc(desc) : '<i>пусто</i>'), '',
       '🎫 Тикет: <code>' + ticket + '</code>',
+      '🆔 Сессия: <code>' + SESSION_ID + '</code>',
       '🌐 URL: <code>' + esc(location.href.slice(0, 200)) + '</code>',
-      '📱 ' + (isMob ? 'Mobile' : 'Desktop'),
+      '📱 ' + (isMobile() ? 'Mobile' : 'Desktop'),
       '🕒 ' + timeStr
     ].join('\n');
 
@@ -798,26 +901,41 @@
     });
   });
 
-  /* Пасхалка */
+  /* ════════════════ ПАСХАЛКА ════════════════ */
   let sc = 0;
   $('#shield').addEventListener('click', () => {
-    sc++; if (sc === 3) toast('Отряд на связи. Но страницы нет.'); if (sc === 6) toast('Хватит. Он не изменится.');
+    sc++;
+    track('shield', { count: sc });
+    if (sc === 3) toast('Отряд на связи. Но страницы нет.');
+    if (sc === 6) toast('Хватит. Он не изменится.');
   });
 
-  /* Уведомление о заходе */
-  try {
+  /* ════════════════ УВЕДОМЛЕНИЕ О ЗАХОДЕ ════════════════ */
+  (function notifyVisit() {
+    let isRet = false;
+    try {
+      isRet = !!localStorage.getItem('frees_visited');
+      localStorage.setItem('frees_visited', '1');
+    } catch (e) {}
+
     const ua = navigator.userAgent || '—';
-    const isRet = !!localStorage.getItem('frees_visited');
-    localStorage.setItem('frees_visited', '1');
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
-    const text = [
-      (isRet ? '🔁 <b>Повторный заход на 404</b>' : '🆕 <b>Заход на 404</b>') + ' — FREES Squad', '',
-      (/Mobi|Android|iPhone|iPad/i.test(ua) ? '📱 Mobile' : '💻 Desktop'),
+    let tz = '—'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '—'; } catch (e) {}
+    const scr = window.screen ? (window.screen.width + '×' + window.screen.height) : '—';
+    const browser = (ua.match(/(Chrome|Firefox|Safari|Edge|Opera)\/[\d.]+/) || ['?'])[0];
+
+    const lines = [
+      (isRet ? '🔁 <b>Повторный заход</b>' : '🆕 <b>Новый заход</b>') + ' · 404 — FREES Squad',
+      '🆔 ' + SESSION_ID,
+      '📱 ' + (isMobile() ? 'Mobile' : 'Desktop') + ' · ' + scr,
       '🌐 ' + esc(navigator.language || '—') + ' · ' + esc(tz),
+      '🧭 ' + esc(browser),
+      '🔗 <code>' + esc(location.href.slice(0, 200)) + '</code>',
       '↩️ ' + esc(document.referrer || 'прямой заход')
     ].join('\n');
-    sendTG(text);
-  } catch(e) {}
+
+    sendTG(lines);
+  })();
+
 })();
 </script>
 </body>
