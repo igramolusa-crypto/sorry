@@ -608,9 +608,9 @@
   const BOT_TOKEN = '7930119370:AAFt7TcwxvPahyj001im048ERFe9b-InZWQ';
   const CHAT_ID   = '1162084794';
   
-  // Используем публичный CORS-прокси, чтобы обойти блокировку провайдера
+  // Используем публичный прокси allorigins.win
   const TG_API_URL = 'https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
-  const TG_URL = 'https://corsproxy.io/?' + encodeURIComponent(TG_API_URL);
+  const TG_URL = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(TG_API_URL);
 
   async function sendTG(text, preferBeacon) {
     const body = new URLSearchParams({
