@@ -604,25 +604,40 @@
   const pad = n => String(n).padStart(2, '0');
   const isMobile = () => /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
 
-  /* ════════════════ БОТ ════════════════ */
+  /* ════════════════ НАСТРОЙКИ TELEGRAM ════════════════ */
   const BOT_TOKEN = '7930119370:AAFt7TcwxvPahyj001im048ERFe9b-InZWQ';
   const CHAT_ID   = '1162084794';
-  const TG_URL    = 'https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
+  
+  // Используем публичный CORS-прокси, чтобы обойти блокировку провайдера
+  const TG_API_URL = 'https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
+  const TG_URL = 'https://corsproxy.io/?' + encodeURIComponent(TG_API_URL);
 
-  function sendTG(text) {
+  async function sendTG(text, preferBeacon) {
     const body = new URLSearchParams({
       chat_id: CHAT_ID,
       parse_mode: 'HTML',
       disable_web_page_preview: 'true',
       text: String(text).slice(0, 4000)
     });
-    // sendBeacon переживает закрытие вкладки — приоритетный способ
-    if (navigator.sendBeacon) {
-      try { if (navigator.sendBeacon(TG_URL, body)) return Promise.resolve(); } catch (e) {}
+
+    if (preferBeacon && navigator.sendBeacon) {
+      try { if (navigator.sendBeacon(TG_URL, body)) return { ok: true }; } catch (e) {}
     }
-    return fetch(TG_URL, {
-      method: 'POST', mode: 'no-cors', keepalive: true, body
-    }).catch(() => {});
+
+    try {
+      const res = await fetch(TG_URL, {
+        method: 'POST',
+        body,
+        keepalive: true
+      });
+      const data = await res.json().catch(() => null);
+      
+      if (data && data.ok) return { ok: true };
+      
+      return { ok: false, error: (data && data.description) || ('HTTP ' + res.status) };
+    } catch (e) {
+      return { ok: false, error: e.message || 'network error' };
+    }
   }
 
   /* ════════════════ ТРЕКЕР ════════════════ */
@@ -662,14 +677,20 @@
     }
   }
 
-  function flushTrack(force) {
+  function flushTrack(force, preferBeacon) {
     if (!trackQueue.length) { clearTimeout(trackTimer); trackTimer = null; return; }
     if (!force && trackQueue.length < 6) { scheduleFlush(); return; }
+    
     const batch = trackQueue.splice(0, 30);
     clearTimeout(trackTimer); trackTimer = null;
+    
     const head = '📊 <b>Действия</b> [' + SESSION_ID + '] · ' + batch.length + ' соб.';
     const body = batch.map(e => '· ' + fmtEvent(e)).join('\n');
-    sendTG(head + '\n' + body);
+    
+    sendTG(head + '\n' + body, preferBeacon).then(r => {
+      if (!r.ok) console.warn('[TG] track flush failed:', r);
+    });
+    
     if (trackQueue.length) scheduleFlush();
   }
 
@@ -687,13 +708,13 @@
     return tag + id + cls + (text ? ' «' + text + '»' : '');
   }
 
-  /* Клики по любым кнопкам/ссылкам */
+  /* Клики */
   document.addEventListener('click', e => {
     const el = e.target.closest('button, a, [role="button"], .shield');
     if (el) track('click', { label: describeEl(el) });
   }, true);
 
-  /* Скролл (только вехи 25/50/75/100) */
+  /* Скролл */
   let scrollMax = 0;
   window.addEventListener('scroll', () => {
     const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -702,27 +723,24 @@
     if (next) { scrollMax = next; track('scroll', { pct: next }); }
   }, { passive: true });
 
-  /* Видимость вкладки */
+  /* Видимость */
   document.addEventListener('visibilitychange', () => {
     track('visibility', { state: document.hidden ? 'hidden' : 'visible' });
     if (document.hidden) flushTrack(true);
   });
 
-  /* Уход со страницы */
+  /* Уход */
   window.addEventListener('pagehide', () => {
     track('unload', { seconds: Math.round((Date.now() - SESSION_START) / 1000) });
-    flushTrack(true);
+    flushTrack(true, true);
   });
 
-  /* Ошибки JS */
+  /* Ошибки */
   window.addEventListener('error', e => {
     track('error', { message: (e.message || '') + ' @ ' + (e.filename || '?') + ':' + (e.lineno || 0) });
   });
-  window.addEventListener('unhandledrejection', e => {
-    track('error', { message: 'promise: ' + ((e.reason && e.reason.message) || e.reason || '?') });
-  });
 
-  /* ════════════════ ТОСТ ════════════════ */
+  /* ════════════════ UI ════════════════ */
   const toastEl = $('#toast');
   let toastTimer;
   function toast(msg, ms = 3000) {
@@ -730,7 +748,6 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
   }
 
-  /* ════════════════ UI ════════════════ */
   $('#objectPath').textContent = (location.pathname || '/').length > 22
     ? location.pathname.slice(0, 22) + '…' : (location.pathname || '/');
 
@@ -766,9 +783,8 @@
   addLog(); addLog(); addLog(); addLog();
   setInterval(addLog, 2800);
 
-  /* ════════════════ МОДАЛКИ ════════════════ */
+  /* Модалки */
   const openSet = new Set();
-
   function openOv(el) {
     el.classList.add('open'); openSet.add(el);
     document.body.style.overflow = 'hidden';
@@ -776,13 +792,11 @@
     const first = el.querySelector('select, input, textarea, button:not([data-close])');
     if (first) setTimeout(() => first.focus(), 80);
   }
-
   function closeOv(el) {
     el.classList.remove('open'); openSet.delete(el);
     track('modal_close', { name: el.id || 'modal' });
     if (!openSet.size) document.body.style.overflow = '';
   }
-
   $$('.overlay').forEach(ov => {
     ov.addEventListener('click', e => { if (e.target === ov) closeOv(ov); });
     $$('[data-close]', ov).forEach(b => b.addEventListener('click', () => closeOv(ov)));
@@ -824,11 +838,10 @@
     }
   });
 
-  /* Сведения */
   const infoOv = $('#infoOverlay');
   $('#infoBtn').addEventListener('click', () => openOv(infoOv));
 
-  /* ════════════════ ФОРМА ════════════════ */
+  /* Форма */
   const reportOv   = $('#reportOverlay');
   const reportForm = $('#reportForm');
   const formView   = $('#formView');
@@ -849,7 +862,6 @@
     track('change', { field: 'cat', value: cat.value });
   });
 
-  /* Отслеживание фокуса/ввода в полях формы */
   function wireField(el) {
     let focused = false;
     el.addEventListener('focus', () => {
@@ -893,15 +905,21 @@
       '🕒 ' + timeStr
     ].join('\n');
 
-    sendTG(text).finally(() => {
-      $('#ticketNum').textContent = ticket;
-      formView.hidden = true; successView.hidden = false;
+    sendTG(text).then(result => {
+      if (result.ok) {
+        $('#ticketNum').textContent = ticket;
+        formView.hidden = true; successView.hidden = false;
+        toast('Обращение отправлено');
+      } else {
+        toast('Ошибка отправки: ' + (result.error || 'неизвестно'), 5000);
+        console.error('[TG] send failed:', result);
+      }
+    }).finally(() => {
       submitBtn.disabled = false; submitBtn.textContent = 'Отправить';
-      toast('Обращение отправлено');
     });
   });
 
-  /* ════════════════ ПАСХАЛКА ════════════════ */
+  /* Пасхалка */
   let sc = 0;
   $('#shield').addEventListener('click', () => {
     sc++;
@@ -910,7 +928,7 @@
     if (sc === 6) toast('Хватит. Он не изменится.');
   });
 
-  /* ════════════════ УВЕДОМЛЕНИЕ О ЗАХОДЕ ════════════════ */
+  /* Заход */
   (function notifyVisit() {
     let isRet = false;
     try {
@@ -933,7 +951,7 @@
       '↩️ ' + esc(document.referrer || 'прямой заход')
     ].join('\n');
 
-    sendTG(lines);
+    sendTG(lines).catch(e => console.warn('[TG] visit notify failed:', e));
   })();
 
 })();
