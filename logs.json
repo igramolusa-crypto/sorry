@@ -1018,5 +1018,18 @@
       "hardAttempts": 1,
       "hardFails": 0
     }
+  },
+  {
+    "ts": "2026-12-20T17:45:29.084Z",
+    "uid": "e858f37b-97a0-40fe-991e-1233174920ae",
+    "sid": "c55f5a13-192e-4097-a8a8-6a80ac8b109a",
+    "event": "enter",
+    "target": "",
+    "duration": 0,
+    "device": "mobile",
+    "screen": "384x832",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "ref": "https://igramolusa-crypto.github.io/sorry/"
   }
 ]
