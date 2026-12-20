@@ -2864,5 +2864,142 @@
       "ipTz": "Europe/Moscow",
       "tzMismatch": false
     }
+  },
+  {
+    "ts": "2026-12-20T18:38:03.565Z",
+    "uid": "1797789765748-s7ctpl8ou7c",
+    "sid": "1797791882306-8ph84zk0qxn",
+    "visit": 3,
+    "event": "captcha_click",
+    "target": "",
+    "duration": 1259,
+    "device": "mobile",
+    "screen": "375x667",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 12_5_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1",
+    "ref": "",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 25,
+    "botLabel": "human",
+    "botReasons": [
+      "no mouse/touch movement"
+    ],
+    "interacted": true,
+    "os": "ios",
+    "webview": "",
+    "behavior": {
+      "moves": 0,
+      "dist": 0,
+      "touchMoves": 0,
+      "firstMoveMs": null,
+      "toClickMs": 1258,
+      "trusted": true,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "os": "ios",
+      "webview": "",
+      "modelGuess": {
+        "model": "iPhone SE (2/3) / 8 / 7 / 6s / 6",
+        "reason": "iOS 12.5.8 · экран 375x667 @2x"
+      }
+    }
+  },
+  {
+    "ts": "2026-12-20T18:38:04.868Z",
+    "uid": "1797789765748-s7ctpl8ou7c",
+    "sid": "1797791882306-8ph84zk0qxn",
+    "visit": 3,
+    "event": "captcha_done",
+    "target": "",
+    "duration": 2562,
+    "device": "mobile",
+    "screen": "375x667",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 12_5_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1",
+    "ref": "",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": true,
+    "os": "ios",
+    "webview": "",
+    "behavior": {
+      "moves": 1,
+      "dist": 0,
+      "touchMoves": 0,
+      "firstMoveMs": 1310,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "os": "ios",
+      "webview": "",
+      "modelGuess": {
+        "model": "iPhone SE (2/3) / 8 / 7 / 6s / 6",
+        "reason": "iOS 12.5.8 · экран 375x667 @2x"
+      }
+    }
+  },
+  {
+    "ts": "2026-12-20T18:38:05.823Z",
+    "uid": "1797789765748-s7ctpl8ou7c",
+    "sid": "1797791882306-8ph84zk0qxn",
+    "visit": 3,
+    "event": "retry_click",
+    "target": "",
+    "duration": 3517,
+    "device": "mobile",
+    "screen": "375x667",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 12_5_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1",
+    "ref": "",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": true,
+    "os": "ios",
+    "webview": "",
+    "behavior": {
+      "moves": 2,
+      "dist": 72,
+      "touchMoves": 0,
+      "firstMoveMs": 1310,
+      "trusted": true,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "os": "ios",
+      "webview": "",
+      "modelGuess": {
+        "model": "iPhone SE (2/3) / 8 / 7 / 6s / 6",
+        "reason": "iOS 12.5.8 · экран 375x667 @2x"
+      }
+    }
   }
 ]
