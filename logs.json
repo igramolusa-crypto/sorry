@@ -3001,5 +3001,50 @@
         "reason": "iOS 12.5.8 · экран 375x667 @2x"
       }
     }
+  },
+  {
+    "ts": "2026-12-20T18:38:08.237Z",
+    "uid": "1797789765748-s7ctpl8ou7c",
+    "sid": "1797791882306-8ph84zk0qxn",
+    "visit": 3,
+    "event": "hardcaptcha_fail",
+    "target": "11",
+    "duration": 5931,
+    "device": "mobile",
+    "screen": "375x667",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 12_5_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1",
+    "ref": "",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": true,
+    "os": "ios",
+    "webview": "",
+    "behavior": {
+      "moves": 7,
+      "dist": 296,
+      "touchMoves": 3,
+      "firstMoveMs": 1310,
+      "trusted": true,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 1,
+      "hardFails": 1
+    },
+    "meta": {
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "os": "ios",
+      "webview": "",
+      "modelGuess": {
+        "model": "iPhone SE (2/3) / 8 / 7 / 6s / 6",
+        "reason": "iOS 12.5.8 · экран 375x667 @2x"
+      }
+    }
   }
 ]
