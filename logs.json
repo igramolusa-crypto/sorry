@@ -3270,5 +3270,95 @@
       "tzMismatch": false,
       "platform": "Linux"
     }
+  },
+  {
+    "ts": "2026-12-20T18:39:44.262Z",
+    "uid": "33593031-8251-4fb4-a8e5-b87d82d5050d",
+    "sid": "2a143509-de16-4f6e-8761-2f8a771e7bdc",
+    "visit": 2,
+    "event": "captcha_click",
+    "target": "",
+    "duration": 1493,
+    "device": "desktop",
+    "screen": "1280x800",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "ref": "",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": true,
+    "os": "linux",
+    "webview": "",
+    "behavior": {
+      "moves": 73,
+      "dist": 1320,
+      "touchMoves": 0,
+      "firstMoveMs": 83,
+      "toClickMs": 1493,
+      "trusted": true,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "os": "linux",
+      "webview": "",
+      "modelGuess": {
+        "model": "ПК (Linux)",
+        "reason": "Экран 1280x800 @1x"
+      }
+    }
+  },
+  {
+    "ts": "2026-12-20T18:39:45.563Z",
+    "uid": "33593031-8251-4fb4-a8e5-b87d82d5050d",
+    "sid": "2a143509-de16-4f6e-8761-2f8a771e7bdc",
+    "visit": 2,
+    "event": "captcha_done",
+    "target": "",
+    "duration": 2794,
+    "device": "desktop",
+    "screen": "1280x800",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "ref": "",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": true,
+    "os": "linux",
+    "webview": "",
+    "behavior": {
+      "moves": 143,
+      "dist": 1745,
+      "touchMoves": 0,
+      "firstMoveMs": 83,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "os": "linux",
+      "webview": "",
+      "modelGuess": {
+        "model": "ПК (Linux)",
+        "reason": "Экран 1280x800 @1x"
+      }
+    }
   }
 ]
