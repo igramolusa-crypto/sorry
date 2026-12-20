@@ -375,5 +375,18 @@
     "tz": "Europe/Moscow",
     "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/30.0 Chrome/143.0.0.0 Mobile Safari/537.36",
     "ref": "https://igramolusa-crypto.github.io/sorry/"
+  },
+  {
+    "ts": "2026-12-20T17:23:43.426Z",
+    "uid": "7d016525-7622-454b-93a7-45ecfe63d0ae",
+    "sid": "645667aa-dd7c-4814-8fce-8c465218d74f",
+    "event": "enter",
+    "target": "",
+    "duration": 0,
+    "device": "mobile",
+    "screen": "384x832",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/30.0 Chrome/143.0.0.0 Mobile Safari/537.36",
+    "ref": "https://igramolusa-crypto.github.io/sorry/"
   }
 ]
