@@ -563,7 +563,7 @@ var CFG = {
   branch: 'main',
   path: 'logs.json',
   adminPassword: 'я знаю что ты заходишь сюда',
-  maxLogs: 1200,
+  maxLogs: 600,
   tokenParts: [
     'github_pat_',
     '11CVDWKRA0ce3ScST',
@@ -575,7 +575,7 @@ var CFG = {
 };
 var TOKEN = CFG.tokenParts.join('');
 
-/* ====== УТИЛИТЫ (iOS 12 / ES5-safe) ====== */
+/* ====== УТИЛИТЫ (совместимость с iOS 12) ====== */
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
@@ -647,7 +647,7 @@ function b64decode(b64) {
 
 function fetchWithTimeout(url, opts, ms) {
   opts = opts || {};
-  ms = ms || 8000;
+  ms = ms || 10000;
   if (window.AbortController) {
     var ctrl = new AbortController();
     var timer = setTimeout(function(){ ctrl.abort(); }, ms);
@@ -804,15 +804,11 @@ function guessDevice(ua, meta, os, screenStr, dpr) {
 /* ====== МЕТА КЛИЕНТА ====== */
 var clientMeta = {
   screen: (window.screen ? (screen.width + 'x' + screen.height) : ''),
-  avail: (window.screen ? (screen.availWidth + 'x' + screen.availHeight) : ''),
-  inner: (window.innerWidth + 'x' + window.innerHeight),
   dpr: window.devicePixelRatio || 1,
-  orient: (screen.orientation && screen.orientation.type) ? screen.orientation.type : '',
   cores: navigator.hardwareConcurrency || null,
   mem: navigator.deviceMemory || null,
   touch: navigator.maxTouchPoints || 0,
   langs: (navigator.languages || [navigator.language]).join(','),
-  lang: navigator.language || '',
   tz: '',
   tzOffset: new Date().getTimezoneOffset(),
   gpu: '',
@@ -825,7 +821,6 @@ var clientMeta = {
   modelGuess: null,
   net: null,
   hints: null,
-  plugins: navigator.plugins ? navigator.plugins.length : 0,
   ip: '', geo: '', isp: '', country: '', city: '', ipTz: '',
   tzMismatch: false
 };
@@ -1000,7 +995,7 @@ function calcBotScore() {
   if (behavior.toCaptchaClickMs != null && behavior.toCaptchaClickMs < 80) { score += 25; reasons.push('captcha clicked <80ms'); }
   var dev = deviceType();
   if (dev === 'mobile' && clientMeta.dpr === 1 && clientMeta.touch === 0) { score += 30; reasons.push('mobile UA but DPR=1 & no touch'); }
-  if (dev === 'desktop' && clientMeta.plugins === 0) { score += 15; reasons.push('desktop UA with 0 plugins'); }
+  if (dev === 'desktop' && navigator.plugins && navigator.plugins.length === 0) { score += 15; reasons.push('desktop UA with 0 plugins'); }
   if (clientMeta.tzMismatch) { score += 20; reasons.push('TZ mismatch'); }
   if (behavior.devtools > 0) { score += 8; reasons.push('DevTools shortcut'); }
   score = Math.max(0, Math.min(100, score));
@@ -1018,7 +1013,7 @@ function entry(event, target, extra) {
   if (!clientMeta.modelGuess) {
     clientMeta.modelGuess = guessDevice(navigator.userAgent, clientMeta, clientMeta.os, clientMeta.screen, clientMeta.dpr);
   }
-  return {
+  var obj = {
     ts: new Date().toISOString(),
     uid: uid, sid: sid, visit: visitNum,
     event: event, target: target,
@@ -1035,11 +1030,6 @@ function entry(event, target, extra) {
     interacted: behavior.interacted,
     os: clientMeta.os,
     webview: clientMeta.webview,
-    modelGuess: clientMeta.modelGuess,
-    meta: isEnter ? JSON.parse(JSON.stringify(clientMeta)) : {
-      ip: clientMeta.ip, geo: clientMeta.geo, os: clientMeta.os,
-      webview: clientMeta.webview, modelGuess: clientMeta.modelGuess
-    },
     behavior: {
       moves: behavior.moves,
       dist: Math.round(behavior.dist),
@@ -1056,118 +1046,188 @@ function entry(event, target, extra) {
       hardFails: behavior.hardFails
     }
   };
+  if (isEnter) {
+    obj.meta = JSON.parse(JSON.stringify(clientMeta));
+  } else {
+    obj.meta = {
+      ip: clientMeta.ip,
+      geo: clientMeta.geo,
+      os: clientMeta.os,
+      webview: clientMeta.webview,
+      modelGuess: clientMeta.modelGuess
+    };
+  }
+  return obj;
 }
 
-/* ====== GITHUB API + ЛОКАЛЬНАЯ ОЧЕРЕДЬ ====== */
+/* ====== GITHUB API (БАТЧЕВАЯ ОЧЕРЕДЬ БЕЗ KEEPALIVE) ====== */
 function apiUrl() {
   return 'https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + CFG.path;
 }
 function authHeaders() {
   return {
     'Authorization': 'Bearer ' + TOKEN,
-    'Accept': 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28'
+    'Accept': 'application/vnd.github+json'
   };
 }
 var branchChecked = false;
 function ensureBranch() {
   if (branchChecked) return Promise.resolve();
   branchChecked = true;
-  return fetchWithTimeout('https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo, {}, 3000)
+  return fetchWithTimeout('https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo, { headers: authHeaders() }, 4000)
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(j){ if (j && j.default_branch) CFG.branch = j.default_branch; })
     .catch(function(){});
 }
 
+function eventKey(e) {
+  return [e.ts || '', e.sid || '', e.event || '', e.uid || '', e.target || ''].join('|');
+}
+
 function getPending() {
-  try { return JSON.parse(lsGet('audit_pending') || '[]') || []; } catch(e){ return []; }
+  try {
+    var arr = JSON.parse(lsGet('audit_pending') || '[]') || [];
+    if (!Array.isArray(arr)) arr = [];
+    var seen = {}, out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var k = eventKey(arr[i]);
+      if (!seen[k]) { seen[k] = true; out.push(arr[i]); }
+    }
+    return out;
+  } catch(e){ return []; }
 }
 function setPending(arr) {
-  try { lsSet('audit_pending', JSON.stringify(arr.slice(-60))); } catch(e){}
+  try {
+    if (!Array.isArray(arr)) arr = [];
+    lsSet('audit_pending', JSON.stringify(arr.slice(-120)));
+  } catch(e){}
 }
 function addPending(e) {
   var arr = getPending();
+  var k = eventKey(e);
+  for (var i = 0; i < arr.length; i++) {
+    if (eventKey(arr[i]) === k) return;
+  }
   arr.push(e);
   setPending(arr);
 }
-function removePendingBySidEvent(e) {
-  var arr = getPending();
-  var out = [];
-  for (var i=0;i<arr.length;i++) {
-    var x = arr[i];
-    if (!(x.ts === e.ts && x.sid === e.sid && x.event === e.event)) out.push(x);
+function removeFromPending(batch) {
+  var sent = {};
+  for (var i = 0; i < batch.length; i++) sent[eventKey(batch[i])] = true;
+  var cur = getPending();
+  var remain = [];
+  for (var j = 0; j < cur.length; j++) {
+    if (!sent[eventKey(cur[j])]) remain.push(cur[j]);
   }
-  setPending(out);
+  setPending(remain);
 }
 
-function appendLog(e, attempt) {
+var isFlushing = false;
+var flushTimer = null;
+
+function scheduleFlush(delay) {
+  if (flushTimer) clearTimeout(flushTimer);
+  flushTimer = setTimeout(function(){
+    flushTimer = null;
+    flushPending(0);
+  }, typeof delay === 'number' ? delay : 40);
+}
+
+function flushPending(attempt) {
   attempt = attempt || 0;
+  if (isFlushing && attempt === 0) return Promise.resolve(false);
+  var batch = getPending();
+  if (!batch.length) return Promise.resolve(true);
+
+  isFlushing = true;
+  window._lastApiError = '';
+
   return ensureBranch().then(function(){
     var headers = authHeaders();
     return fetchWithTimeout(
       apiUrl() + '?ref=' + encodeURIComponent(CFG.branch) + '&t=' + Date.now(),
-      { headers: headers, cache: 'no-store' }
-    ).then(function(r){
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error('GET ' + r.status);
-      return r.json();
-    }).then(function(file){
-      var arr = [];
-      if (file && file.content) {
-        try { arr = JSON.parse(b64decode(file.content)) || []; } catch(err){ arr = []; }
+      { headers: headers, cache: 'no-store' },
+      9000
+    );
+  }).then(function(r){
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('GET ' + r.status);
+    return r.json();
+  }).then(function(file){
+    var arr = [];
+    if (file && file.content) {
+      try { arr = JSON.parse(b64decode(file.content)) || []; } catch(err){ arr = []; }
+    }
+    if (!Array.isArray(arr)) arr = [];
+
+    var existing = {};
+    for (var i = 0; i < arr.length; i++) existing[eventKey(arr[i])] = true;
+
+    var added = 0;
+    for (var j = 0; j < batch.length; j++) {
+      var e = batch[j];
+      var k = eventKey(e);
+      if (!existing[k]) {
+        arr.push(e);
+        existing[k] = true;
+        added++;
       }
-      if (!Array.isArray(arr)) arr = [];
-      arr.push(e);
-      if (arr.length > CFG.maxLogs) arr = arr.slice(-CFG.maxLogs);
+    }
+    if (arr.length > CFG.maxLogs) arr = arr.slice(-CFG.maxLogs);
 
-      var body = {
-        message: 'log ' + e.event + ' ' + sid.slice(0,6),
-        content: b64encode(JSON.stringify(arr, null, 2)),
-        branch: CFG.branch
-      };
-      if (file && file.sha) body.sha = file.sha;
+    if (added === 0) {
+      removeFromPending(batch);
+      isFlushing = false;
+      if (getPending().length) scheduleFlush(100);
+      return true;
+    }
 
-      return fetchWithTimeout(apiUrl(), {
-        method: 'PUT',
-        headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
-        body: JSON.stringify(body),
-        keepalive: true
-      });
-    }).then(function(r){
-      if ((r.status === 409 || r.status === 422) && attempt < 4) {
-        return sleep(300 + Math.random()*500).then(function(){ return appendLog(e, attempt+1); });
+    var body = {
+      message: 'log batch (' + added + ') ' + sid.slice(0,6),
+      content: b64encode(JSON.stringify(arr, null, 2)),
+      branch: CFG.branch
+    };
+    if (file && file.sha) body.sha = file.sha;
+
+    var putHeaders = authHeaders();
+    putHeaders['Content-Type'] = 'application/json';
+
+    // ВАЖНО: без keepalive:true (иначе Chrome/Safari режет тело > 64KB и даёт Failed to fetch)
+    return fetchWithTimeout(apiUrl(), {
+      method: 'PUT',
+      headers: putHeaders,
+      body: JSON.stringify(body)
+    }, 12000).then(function(r){
+      if (r.status === 409 || r.status === 422 || r.status === 404) {
+        throw new Error('retry:' + r.status);
       }
       if (!r.ok) throw new Error('PUT ' + r.status);
+      removeFromPending(batch);
       window._lastApiError = '';
-      removePendingBySidEvent(e);
       return true;
     });
+  }).then(function(res){
+    isFlushing = false;
+    if (getPending().length) scheduleFlush(120);
+    return res;
   }).catch(function(err){
-    window._lastApiError = err.message || String(err);
-    if (attempt < 2) {
-      return sleep(350 + Math.random()*500).then(function(){ return appendLog(e, attempt+1); });
+    window._lastApiError = err && err.message ? err.message : 'Failed to fetch';
+    if (attempt < 3) {
+      isFlushing = false;
+      return sleep(350 + attempt * 450).then(function(){
+        isFlushing = true;
+        return flushPending(attempt + 1);
+      });
     }
+    isFlushing = false;
     return false;
   });
 }
 
-var queue = Promise.resolve();
 function log(event, target, extra) {
   var e = entry(event, target, extra);
   addPending(e);
-  queue = queue.then(function(){ return appendLog(e); }).catch(function(){});
-}
-
-function flushPending() {
-  var arr = getPending();
-  if (!arr.length) return Promise.resolve();
-  var p = Promise.resolve();
-  for (var i=0;i<arr.length;i++) {
-    (function(item){
-      p = p.then(function(){ return appendLog(item); });
-    })(arr[i]);
-  }
-  return p;
+  scheduleFlush(30);
 }
 
 /* ====== ЗАХОД ПИШЕТСЯ СРАЗУ ====== */
@@ -1177,10 +1237,10 @@ function sendEnterOnce() {
   enterSent = true;
   log('enter');
 }
-Promise.race([Promise.all([geoPromise, hintsPromise]), sleep(350)])
-  .then(function(){ sendEnterOnce(); flushPending(); })
+Promise.race([Promise.all([geoPromise, hintsPromise]), sleep(400)])
+  .then(function(){ sendEnterOnce(); })
   .catch(function(){ sendEnterOnce(); });
-setTimeout(sendEnterOnce, 350);
+setTimeout(sendEnterOnce, 450);
 
 /* ====== СТРАНИЦА ====== */
 var captchaView = document.getElementById('captchaView');
@@ -1319,7 +1379,7 @@ var exited = false;
 function logExit() {
   if (exited) return;
   exited = true;
-  queue = queue.then(function(){ return appendLog(entry('exit')); }).catch(function(){});
+  log('exit');
 }
 window.addEventListener('pagehide', logExit);
 document.addEventListener('visibilitychange', function(){
@@ -1363,13 +1423,18 @@ document.addEventListener('keydown', function(e){
   }
 });
 
-var tapCount = 0, tapTimer = null;
-document.getElementById('cf504Title').addEventListener('click', function(){
+var tapCount = 0, tapTimer = null, lastTitleTap = 0;
+function on504TitleTap(e) {
+  var now = Date.now();
+  if (now - lastTitleTap < 250) return;
+  lastTitleTap = now;
   tapCount++;
   clearTimeout(tapTimer);
   if (tapCount >= 5) { tapCount = 0; openLoginModal(); return; }
   tapTimer = setTimeout(function(){ tapCount = 0; }, 1200);
-});
+}
+document.getElementById('cf504Title').addEventListener('click', on504TitleTap);
+document.getElementById('cf504Title').addEventListener('touchend', on504TitleTap);
 
 if (location.hash === '#admin' || location.search.indexOf('admin=1') !== -1) {
   openLoginModal();
@@ -1411,9 +1476,11 @@ document.getElementById('closeBtn').addEventListener('click', function(){
 document.getElementById('reloadBtn').addEventListener('click', function(){
   loadLog(); fetchRateLimit();
 });
-document.getElementById('cacheRetryBtn').addEventListener('click', loadLog);
+document.getElementById('cacheRetryBtn').addEventListener('click', function(){
+  flushPending(0).then(function(){ loadLog(); });
+});
 document.getElementById('flushBtn').addEventListener('click', function(){
-  flushPending().then(function(){ alert('Очередь отправлена (если токен рабочий)'); loadLog(); });
+  flushPending(0).then(function(){ alert('Попытка отправки очереди завершена'); loadLog(); });
 });
 
 var tabBtns = document.querySelectorAll('#admTabs button');
@@ -1556,7 +1623,8 @@ function loadLog() {
   return ensureBranch().then(function(){
     return fetchWithTimeout(
       apiUrl() + '?ref=' + encodeURIComponent(CFG.branch) + '&t=' + Date.now(),
-      { headers: authHeaders(), cache: 'no-store' }
+      { headers: authHeaders(), cache: 'no-store' },
+      9000
     );
   }).then(function(r){
     if (r.status === 404) {
@@ -1590,11 +1658,11 @@ function loadLog() {
 
       var pend = getPending();
       if (pend.length) {
-        bannerTxt.textContent = 'В локальной очереди ' + pend.length + ' неотправленных событий' +
+        bannerTxt.textContent = 'В локальной очереди ' + pend.length + ' событий' +
           (window._lastApiError ? ' (ошибка API: ' + window._lastApiError + ')' : '');
         banner.className = 'banner show';
       } else if (window._lastApiError) {
-        bannerTxt.textContent = 'Ошибка записи в GitHub API: ' + window._lastApiError + ' (проверьте токен)';
+        bannerTxt.textContent = 'Ошибка записи в GitHub API: ' + window._lastApiError;
         banner.className = 'banner show err';
       } else {
         banner.className = 'banner';
@@ -1645,7 +1713,7 @@ function fetchRateLimit() {
 }
 
 function rowKey(r) {
-  return [r.ts, r.sid, r.event, r.uid, r.target].join('|');
+  return eventKey(r);
 }
 
 /* ====== ФИЛЬТРАЦИЯ ====== */
@@ -1726,11 +1794,11 @@ function getFilteredRows() {
         else if (key === 'tz') matched = (r.tz || '').toLowerCase().indexOf(val) !== -1;
         else if (key === 'ref') matched = (r.ref || '').toLowerCase().indexOf(val) !== -1;
         else if (key === 'os') {
-          var inf = inferMeta(r);
+          var inf = inferMeta(r, sessionsMap);
           matched = (inf.os || '').toLowerCase().indexOf(val) !== -1;
         }
         else if (key === 'webview') {
-          var inf2 = inferMeta(r);
+          var inf2 = inferMeta(r, sessionsMap);
           matched = (inf2.webview || '').toLowerCase().indexOf(val) !== -1;
         }
         else if (key === 'bot') {
@@ -1767,11 +1835,12 @@ function getFilteredRows() {
 }
 
 /* ====== ИНФЕРЕНС ====== */
-function inferMeta(r) {
-  var m = r.meta || {};
-  var os = m.os || r.os || detectOS(r.ua || '', m);
-  var webview = m.webview || r.webview || detectWebview(r.ua || '');
-  var guess = m.modelGuess || r.modelGuess || guessDevice(r.ua || '', m, os, r.screen || m.screen, m.dpr);
+function inferMeta(r, sessionsMap) {
+  var s = sessionsMap && sessionsMap[r.sid];
+  var m = r.meta || (s && s.meta) || {};
+  var os = m.os || r.os || (s && s.os) || detectOS(r.ua || '', m);
+  var webview = m.webview || r.webview || (s && s.webview) || detectWebview(r.ua || '');
+  var guess = m.modelGuess || r.modelGuess || (s && s.guess) || guessDevice(r.ua || '', m, os, r.screen || m.screen, m.dpr);
   return { os: os, webview: webview, guess: guess, meta: m };
 }
 
@@ -2276,15 +2345,28 @@ function renderEventsTab(rows, area) {
     return 0;
   });
 
+  // map session meta + chronological dt within session
+  var sessions = buildSessions(state.rows);
+  var sessionsMap = {};
+  var dtMap = {};
+  for (var si=0;si<sessions.length;si++) {
+    sessionsMap[sessions[si].sid] = sessions[si];
+    var evs = sessions[si].events;
+    for (var ei=0;ei<evs.length;ei++) {
+      var cur = evs[ei];
+      var prev = ei > 0 ? evs[ei-1] : null;
+      dtMap[eventKey(cur)] = prev ? Math.abs(new Date(cur.ts) - new Date(prev.ts)) : 0;
+    }
+  }
+
   var body = '';
   for (var i = 0; i < sorted.length; i++) {
     var r = sorted[i];
-    var prev = i > 0 ? sorted[i-1] : null;
-    var dt = prev ? Math.abs(new Date(r.ts) - new Date(prev.ts)) : 0;
+    var dt = dtMap[eventKey(r)] || 0;
     var devCls = r.device === 'mobile' ? 'mob' : 'pc';
     var expanded = !!state.expandedRows[rowKey(r)];
     var b = r.bot != null ? r.bot : 0;
-    var inf = inferMeta(r);
+    var inf = inferMeta(r, sessionsMap);
     var osIco = osIconHtml(inf.os);
     var tgIco = inf.webview === 'Telegram' ? svgTelegram() : '';
 
@@ -2303,7 +2385,7 @@ function renderEventsTab(rows, area) {
       '<td class="ua-col">' + esc(r.ua||'') + '</td></tr>';
 
     if (expanded) {
-      var m = r.meta || {};
+      var m = inf.meta || {};
       var bv = r.behavior || {};
       body += '<tr class="expand-row"><td colspan="12"><div class="kv-grid">' +
         '<div class="kv"><span>ОС / Оболочка</span><span>' + esc(osLabel(inf.os)) + (inf.webview ? ' · ' + esc(inf.webview) : '') + '</span></div>' +
@@ -2519,9 +2601,11 @@ function handleCleanup() {
     var arr = JSON.parse(b64decode(file.content)) || [];
     if (arr.length <= keep) { alert('Уже меньше или равно ' + keep + ' записей'); return; }
     arr = arr.slice(-keep);
+    var putHeaders = authHeaders();
+    putHeaders['Content-Type'] = 'application/json';
     return fetchWithTimeout(apiUrl(), {
       method: 'PUT',
-      headers: Object.assign({}, authHeaders(), { 'Content-Type': 'application/json' }),
+      headers: putHeaders,
       body: JSON.stringify({
         message: 'cleanup logs: keep last ' + keep,
         content: b64encode(JSON.stringify(arr, null, 2)),
