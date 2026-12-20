@@ -1,59 +1,416 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Проверка безопасности</title>
 <style>
+  :root{
+    --bg:#f2f2f2; --text:#111;
+  }
+  [data-theme="dark"]{
+    --adm-bg:#0b0e14; --adm-panel:#121722; --adm-panel2:#171d2b; --adm-border:#232c3d;
+    --adm-txt:#e7edf7; --adm-dim:#8b9bb4; --adm-acc:#3b82f6; --adm-acc2:#60a5fa;
+  }
+  [data-theme="light"]{
+    --adm-bg:#f3f5f9; --adm-panel:#ffffff; --adm-panel2:#eef2f7; --adm-border:#d5dce6;
+    --adm-txt:#1b2430; --adm-dim:#5c6b7f; --adm-acc:#2563eb; --adm-acc2:#1d4ed8;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-       background:#f9f9f9;color:#202124;min-height:100vh;
-       display:flex;align-items:center;justify-content:center}
-  .card{width:100%;max-width:400px;margin:16px;padding:28px;background:#fff;
-        border:1px solid #dadce0;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-  .title{font-size:22px;font-weight:500;margin:0 0 8px}
-  .sub{font-size:14px;color:#5f6368;margin:0 0 20px;line-height:1.4}
-  .captcha{display:flex;align-items:center;gap:14px;padding:14px 16px;
-           border:1px solid #d3d3d3;border-radius:4px;background:#fafafa;
-           cursor:pointer;user-select:none}
-  .box{width:24px;height:24px;border:2px solid #c1c1c1;border-radius:2px;background:#fff;
-       position:relative;flex-shrink:0;transition:border-color .15s}
-  .captcha:hover .box{border-color:#a0a0a0}
-  .captcha.done .box{border-color:#1a73e8;background:#1a73e8}
-  .captcha.done .box::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:12px;
-       border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .captcha-label{font-size:14px;flex:1}
-  .captcha-logo{font-size:11px;color:#5f6368;text-align:right;line-height:1.2}
-  .captcha-logo b{display:block;color:#5f6368}
-  .spinner{width:18px;height:18px;border:2px solid #eee;border-top-color:#1a73e8;
-           border-radius:50%;animation:spin .8s linear infinite}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:#f9f9f9; color:#202124; min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* Публичные экраны */
+  .card{
+    width:100%; max-width:420px; margin:16px; padding:28px; background:#fff;
+    border:1px solid #dadce0; border-radius:14px;
+    box-shadow:0 8px 30px rgba(0,0,0,.06);
+  }
+  .title{font-size:22px; font-weight:500; margin:0 0 8px}
+  .sub{font-size:14px; color:#5f6368; margin:0 0 20px; line-height:1.45}
+  .captcha{
+    display:flex; align-items:center; gap:14px; padding:14px 16px;
+    border:1px solid #d3d3d3; border-radius:6px; background:#fafafa;
+    cursor:pointer; user-select:none; transition:border-color .15s, box-shadow .15s;
+  }
+  .captcha:hover{border-color:#a0a0a0; box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .captcha.done{border-color:#c5d9f8; background:#f8fbff}
+  .box{
+    width:24px; height:24px; border:2px solid #c1c1c1; border-radius:3px;
+    background:#fff; position:relative; flex-shrink:0; transition:all .15s;
+  }
+  .captcha:hover .box{border-color:#8f8f8f}
+  .captcha.done .box{border-color:#1a73e8; background:#1a73e8}
+  .captcha.done .box::after{
+    content:""; position:absolute; left:6px; top:2px; width:6px; height:12px;
+    border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .captcha-label{font-size:14px; flex:1; font-weight:450}
+  .captcha-logo{font-size:11px; color:#5f6368; text-align:right; line-height:1.25}
+  .captcha-logo b{display:block; color:#4b5563; font-weight:600}
+  .spinner{
+    width:20px; height:20px; border:2px solid #e5e7eb; border-top-color:#1a73e8;
+    border-radius:50%; animation:spin .7s linear infinite; flex-shrink:0;
+  }
   @keyframes spin{to{transform:rotate(360deg)}}
-  .err{display:none;text-align:center}
-  .err-code{font-size:64px;font-weight:300;color:#5f6368;margin:0;line-height:1;
-            user-select:none;cursor:default}
-  .err-title{font-size:22px;margin:12px 0 8px}
-  .err-text{font-size:14px;color:#5f6368;line-height:1.5}
-  .btn{margin-top:22px;padding:10px 20px;border:0;border-radius:6px;
-       background:#1a73e8;color:#fff;font-size:14px;cursor:pointer}
-  .btn:hover{background:#1558b0}
-  #admin{position:fixed;inset:0;background:rgba(10,12,16,.97);color:#e6e6e6;
-         display:none;padding:16px;overflow:auto;z-index:9999;font-size:13px}
-  #admin h2{margin:0 0 12px;font-size:16px}
-  #admin .bar{display:flex;gap:10px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
-  #admin button{padding:6px 12px;border:0;border-radius:5px;background:#2d6cdf;
-                color:#fff;cursor:pointer}
-  #admin .wrap{overflow-x:auto}
-  #admin table{border-collapse:collapse;width:100%;font-size:12px;min-width:900px}
-  #admin th,#admin td{border:1px solid #2a2f3a;padding:5px 7px;text-align:left;
-                      vertical-align:top;word-break:break-word}
-  #admin th{background:#171a21;position:sticky;top:0}
-  .tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px}
-  .tag.mob{background:#2d6cdf33;color:#7fb0ff}
-  .tag.pc{background:#2ddf6c33;color:#7fffa8}
+
+  .btn{
+    padding:10px 20px; border:0; border-radius:8px;
+    background:#1a73e8; color:#fff; font-size:14px; font-weight:500;
+    cursor:pointer; transition:background .15s; display:inline-flex;
+    align-items:center; justify-content:center; gap:8px;
+  }
+  .btn:hover{background:#1557b0}
+  .btn.secondary{background:#f1f3f4; color:#3c4043; border:1px solid #dadce0}
+  .btn.secondary:hover{background:#e8eaed}
+
+  #retryView{display:none}
+  .warn-icon{
+    width:44px; height:44px; border-radius:50%; background:#fef3c7; color:#b45309;
+    display:flex; align-items:center; justify-content:center; font-size:22px;
+    font-weight:700; margin-bottom:14px;
+  }
+
+  #hardView{display:none}
+  .hard-canvas-wrap{
+    position:relative; border:1px solid #d3d3d3; border-radius:8px;
+    background:#f4f6f8; padding:8px; margin:14px 0; text-align:center;
+  }
+  .hard-canvas-wrap canvas{
+    max-width:100%; height:auto; border-radius:4px; display:block; margin:0 auto;
+    background:#fff;
+  }
+  .hard-row{display:flex; gap:8px; margin-top:8px}
+  .hard-input{
+    flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px;
+    font-size:15px; outline:none;
+  }
+  .hard-input:focus{border-color:#1a73e8}
+  .hard-actions{display:flex; gap:8px; margin-top:12px}
+  .shake{animation:shake .35s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-6px)}
+    75%{transform:translateX(6px)}
+  }
+
+  /* 504 Cloudflare */
+  #errorView{
+    display:none; position:fixed; inset:0; z-index:50;
+    background:#f2f2f2; color:#000;
+    font-family:Georgia,"Times New Roman",Times,serif;
+    padding:28px 16px 0; text-align:center; overflow:auto;
+    flex-direction:column; align-items:center;
+  }
+  #errorView.show{display:flex}
+  .cf-504-wrap{width:100%; max-width:1040px; margin-top:16px; user-select:none}
+  .cf-504-title{
+    font-size:clamp(28px,5.2vw,52px); font-weight:700; margin:0 0 12px;
+    letter-spacing:-0.02em; cursor:default;
+  }
+  .cf-504-hr{border:0; border-top:1px solid #8b8b8b; width:100%; margin:0 0 16px}
+  .cf-504-brand{font-size:clamp(15px,2.2vw,20px); font-weight:700; letter-spacing:-0.01em}
+
+  /* Модалка входа */
+  #loginModal{
+    position:fixed; inset:0; background:rgba(5,8,14,.78);
+    backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center;
+    z-index:10000; padding:16px;
+  }
+  .login-box{
+    width:100%; max-width:360px; background:#121722; border:1px solid #232c3d;
+    border-radius:16px; padding:24px; color:#e7edf7;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  .login-box h3{margin:0 0 6px; font-size:17px}
+  .login-box p{margin:0 0 16px; font-size:13px; color:#8b9bb4}
+  .login-input{
+    width:100%; padding:11px 13px; border-radius:9px; border:1px solid #232c3d;
+    background:#0b0e14; color:#e7edf7; font-size:14px; outline:none;
+  }
+  .login-input:focus{border-color:#3b82f6}
+  .login-actions{display:flex; gap:10px; margin-top:14px; justify-content:flex-end}
+  .login-err{color:#f87171; font-size:12px; margin-top:8px; min-height:16px}
+  .adm-btn{
+    padding:7px 12px; border-radius:8px; border:1px solid var(--adm-border,#232c3d);
+    background:var(--adm-panel2,#171d2b); color:var(--adm-txt,#e7edf7);
+    cursor:pointer; font-size:12px; display:inline-flex; align-items:center;
+    gap:6px; transition:all .15s; font-family:inherit;
+  }
+  .adm-btn:hover{border-color:#3b4b66; filter:brightness(1.1)}
+  .adm-btn.primary{background:var(--adm-acc,#3b82f6); border-color:var(--adm-acc,#3b82f6); color:#fff}
+  .adm-btn.active{background:rgba(59,130,246,.2); border-color:var(--adm-acc,#3b82f6); color:var(--adm-acc2,#60a5fa)}
+  .adm-btn.danger:hover{border-color:#f87171; color:#f87171}
+
+  /* Админка */
+  #admin{
+    position:fixed; inset:0; background:var(--adm-bg); color:var(--adm-txt);
+    display:none; flex-direction:column; z-index:9999;
+    font-size:13px; overflow:hidden;
+  }
+  .adm-header{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 18px; background:var(--adm-panel);
+    border-bottom:1px solid var(--adm-border); flex-wrap:wrap;
+  }
+  .adm-title{display:flex; align-items:center; gap:10px; font-weight:600; font-size:15px}
+  .dot{width:9px; height:9px; border-radius:50%; background:#22c55e; box-shadow:0 0 10px #22c55e}
+  .adm-tabs{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+  .adm-actions{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+
+  .adm-scroll{flex:1; overflow:auto; padding:16px 18px 50px}
+  .adm-wrap{max-width:1500px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
+
+  .banner{
+    padding:10px 14px; border-radius:10px; background:rgba(245,158,11,.15);
+    border:1px solid rgba(245,158,11,.4); color:#fcd34d; font-size:12px;
+    display:none; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .banner.show{display:flex}
+
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px}
+  .kpi{
+    background:var(--adm-panel); border:1px solid var(--adm-border); border-radius:14px;
+    padding:14px 16px; display:flex; flex-direction:column; gap:5px;
+  }
+  .kpi-label{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--adm-dim)}
+  .kpi-val{font-size:23px; font-weight:700; line-height:1.1}
+  .kpi-sub{font-size:11px; color:var(--adm-dim)}
+  .bar{height:6px; background:rgba(100,116,139,.25); border-radius:99px; overflow:hidden; display:flex; margin-top:4px}
+  .bar-mob{background:#38bdf8}
+  .bar-pc{background:#22c55e}
+
+  .filters{
+    background:var(--adm-panel); border:1px solid var(--adm-border); border-radius:14px;
+    padding:12px 14px; display:flex; flex-direction:column; gap:10px;
+  }
+  .f-row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .f-search, .f-select{
+    padding:8px 11px; border-radius:9px; border:1px solid var(--adm-border);
+    background:var(--adm-bg); color:var(--adm-txt); font-size:12.5px; outline:none;
+  }
+  .f-search{flex:1; min-width:200px}
+  .f-search:focus, .f-select:focus{border-color:var(--adm-acc)}
+  .pill-group{display:flex; gap:5px; flex-wrap:wrap}
+
+  .sessions{display:flex; flex-direction:column; gap:10px}
+  .sess{
+    background:var(--adm-panel); border:1px solid var(--adm-border); border-radius:14px;
+    padding:13px 15px 13px 17px; display:flex; flex-direction:column; gap:9px;
+    position:relative; transition:border-color .15s;
+  }
+  .sess::before{
+    content:""; position:absolute; left:0; top:10px; bottom:10px; width:4px;
+    border-radius:0 4px 4px 0; background:#64748b;
+  }
+  .sess.status-ok::before{background:#22c55e}
+  .sess.status-err::before{background:#f87171}
+  .sess.status-retry::before{background:#f59e0b}
+  .sess.status-bot::before{background:#a855f7}
+  .sess.new-flash{animation:flashNew 1.8s ease-out}
+  @keyframes flashNew{
+    0%{background:rgba(34,197,94,.22)}
+    100%{background:var(--adm-panel)}
+  }
+  .sess-top{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .sess-id{display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-weight:600}
+  .sess-body{display:flex; flex-direction:column; gap:8px}
+  .sess.collapsed .sess-body{display:none}
+
+  .badge{
+    display:inline-flex; align-items:center; gap:4px;
+    padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600;
+  }
+  .badge.mob{background:rgba(56,189,248,.16); color:#38bdf8}
+  .badge.pc{background:rgba(34,197,94,.16); color:#22c55e}
+  .badge.ok{background:rgba(34,197,94,.16); color:#22c55e}
+  .badge.err{background:rgba(248,113,113,.16); color:#f87171}
+  .badge.blue{background:rgba(59,130,246,.16); color:#60a5fa}
+  .badge.amber{background:rgba(245,158,11,.16); color:#f59e0b}
+  .badge.purple{background:rgba(167,139,250,.16); color:#a78bfa}
+  .badge.bot{background:rgba(168,85,247,.2); color:#c084fc}
+  .badge.susp{background:rgba(245,158,11,.2); color:#fbbf24}
+  .badge.human{background:rgba(34,197,94,.18); color:#4ade80}
+  .badge.tg{background:rgba(34,158,217,.2); color:#38bdf8}
+  .badge.os{background:rgba(148,163,184,.16); color:var(--adm-txt)}
+  .ico{width:14px; height:14px; display:inline-block; vertical-align:-2px; flex-shrink:0}
+
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .muted{color:var(--adm-dim)}
+  .sess-meta{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--adm-dim)}
+  .sess-meta b{color:var(--adm-txt); font-weight:500}
+  .timeline{
+    display:flex; align-items:center; gap:5px; flex-wrap:wrap;
+    padding-top:6px; border-top:1px dashed var(--adm-border);
+  }
+  .step{
+    display:inline-flex; align-items:center; gap:4px; padding:3px 7px;
+    border-radius:7px; font-size:11px; background:var(--adm-bg);
+    border:1px solid var(--adm-border); cursor:pointer;
+  }
+  .step.enter{border-color:#475569; color:var(--adm-txt)}
+  .step.captcha_click{border-color:#3b82f6; color:#93c5fd}
+  .step.captcha_done{border-color:#22c55e; color:#86efac}
+  .step.retry_click{border-color:#f59e0b; color:#fcd34d}
+  .step.hardcaptcha_ok{border-color:#22c55e; color:#86efac}
+  .step.hardcaptcha_fail{border-color:#f97316; color:#fdba74}
+  .step.error_shown{border-color:#ef4444; color:#fca5a5}
+  .step.exit{border-color:#64748b; color:#94a3b8}
+  .step-arrow{color:#475569; font-size:11px}
+  .sess-ua{
+    font-size:11px; color:var(--adm-dim); background:var(--adm-bg); padding:6px 9px;
+    border-radius:8px; border:1px solid var(--adm-border); word-break:break-all;
+  }
+  .sess-tools{display:flex; gap:6px; flex-wrap:wrap; margin-top:2px}
+  .device-guess{
+    display:none; font-size:12px; background:var(--adm-bg); border:1px dashed var(--adm-border);
+    border-radius:8px; padding:9px 11px; color:var(--adm-txt);
+  }
+  .device-guess.show{display:block}
+  .device-guess b{color:var(--adm-acc2)}
+
+  .table-wrap{
+    background:var(--adm-panel); border:1px solid var(--adm-border); border-radius:14px;
+    overflow:auto; max-height:calc(100vh - 250px);
+  }
+  table{border-collapse:collapse; width:100%; min-width:1050px; font-size:12px}
+  th,td{
+    padding:7px 9px; border-bottom:1px solid var(--adm-border); text-align:left;
+    vertical-align:top; word-break:break-word;
+  }
+  th{
+    position:sticky; top:0; background:var(--adm-panel2); color:var(--adm-dim);
+    font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+    z-index:2; cursor:pointer; user-select:none;
+  }
+  th:hover{color:var(--adm-txt)}
+  tr:hover td{background:rgba(59,130,246,.06)}
+  tr.row-new td{animation:flashNew 1.8s ease-out}
+  td.ua-col{max-width:260px; color:var(--adm-dim); font-size:11px}
+  .expand-row td{background:var(--adm-bg)}
+  .kv-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:6px 14px; font-size:12px; padding:4px 0;
+  }
+  .kv{display:flex; gap:6px; flex-wrap:wrap}
+  .kv span:first-child{color:var(--adm-dim); min-width:110px}
+
+  .empty{
+    padding:34px; text-align:center; color:var(--adm-dim);
+    background:var(--adm-panel); border:1px dashed var(--adm-border); border-radius:14px;
+  }
+  .spin-sm{
+    width:14px; height:14px; border:2px solid rgba(100,116,139,.4); border-top-color:var(--adm-acc2);
+    border-radius:50%; animation:spin .7s linear infinite; display:inline-block;
+  }
+
+  .grid-2{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px}
+  .panel{
+    background:var(--adm-panel); border:1px solid var(--adm-border);
+    border-radius:14px; padding:14px 16px;
+  }
+  .panel h3{margin:0 0 10px; font-size:13px; color:var(--adm-dim);
+    text-transform:uppercase; letter-spacing:.05em}
+  .hours-chart{
+    display:flex; align-items:flex-end; gap:4px; height:120px; padding-top:8px;
+  }
+  .hour-col{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    height:100%; justify-content:flex-end;
+  }
+  .hour-bar{
+    width:100%; max-width:22px; background:var(--adm-acc); border-radius:4px 4px 0 0;
+    min-height:2px; transition:height .2s; opacity:.85;
+  }
+  .hour-lbl{font-size:9px; color:var(--adm-dim)}
+  .funnel-row{display:flex; align-items:center; gap:10px; margin-bottom:7px}
+  .funnel-lbl{width:150px; font-size:12px; color:var(--adm-dim); flex-shrink:0}
+  .funnel-track{flex:1; background:rgba(100,116,139,.18); border-radius:99px; height:18px; overflow:hidden}
+  .funnel-fill{height:100%; background:linear-gradient(90deg,var(--adm-acc),#22c55e); border-radius:99px}
+  .funnel-val{width:70px; text-align:right; font-size:12px; font-family:monospace}
+  .ref-list{display:flex; flex-direction:column; gap:6px; font-size:12px}
+  .ref-item{display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--adm-border); padding-bottom:5px}
+
+  .gantt{
+    background:var(--adm-panel); border:1px solid var(--adm-border); border-radius:14px;
+    padding:12px 14px; overflow-x:auto;
+  }
+  .gantt-inner{position:relative; min-width:600px; height:auto; display:flex; flex-direction:column; gap:5px}
+  .gantt-row{position:relative; height:16px; background:rgba(100,116,139,.1); border-radius:4px}
+  .gantt-bar{
+    position:absolute; top:2px; height:12px; border-radius:4px;
+    background:var(--adm-acc); min-width:4px; cursor:pointer; opacity:.85;
+  }
+  .gantt-bar.mobile{background:#38bdf8}
+  .gantt-bar.desktop{background:#22c55e}
+  .gantt-bar.bot{background:#a855f7}
+  .gantt-axis{display:flex; justify-content:space-between; font-size:10px; color:var(--adm-dim); margin-top:4px}
+
+  .modal-mask{
+    position:fixed; inset:0; background:rgba(2,6,15,.8); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; z-index:10050; padding:16px;
+  }
+  .modal-box{
+    width:100%; max-width:760px; max-height:88vh; overflow:auto;
+    background:var(--adm-panel); color:var(--adm-txt);
+    border:1px solid var(--adm-border); border-radius:16px; padding:20px;
+    box-shadow:0 20px 70px rgba(0,0,0,.6);
+  }
+  .modal-box h3{margin:0 0 10px; font-size:16px}
+  .modal-close{float:right}
+
+  .replay-step{
+    padding:8px 10px; border-radius:8px; border:1px solid var(--adm-border);
+    margin-bottom:6px; display:flex; justify-content:space-between; gap:8px;
+    opacity:.45; transition:all .2s;
+  }
+  .replay-step.active{opacity:1; border-color:var(--adm-acc); background:rgba(59,130,246,.12)}
+  .replay-step.done{opacity:.85}
+
+  .diff-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px}
+  .diff-col{background:var(--adm-bg); border:1px solid var(--adm-border); border-radius:10px; padding:10px}
+  .diff-same{color:#22c55e}
+  .diff-diff{color:#f59e0b; font-weight:600}
+
+  .cmd-palette{
+    position:fixed; inset:0; background:rgba(2,6,15,.7); display:none;
+    align-items:flex-start; justify-content:center; padding-top:10vh; z-index:10080;
+  }
+  .cmd-box{
+    width:100%; max-width:540px; background:var(--adm-panel); color:var(--adm-txt);
+    border:1px solid var(--adm-border); border-radius:14px; overflow:hidden;
+    box-shadow:0 20px 70px rgba(0,0,0,.6);
+  }
+  .cmd-input{
+    width:100%; padding:14px 16px; border:0; border-bottom:1px solid var(--adm-border);
+    background:transparent; color:var(--adm-txt); font-size:14px; outline:none;
+  }
+  .cmd-list{max-height:300px; overflow:auto}
+  .cmd-item{padding:10px 16px; cursor:pointer; display:flex; justify-content:space-between; font-size:13px}
+  .cmd-item:hover{background:rgba(59,130,246,.15)}
+
+  @media print{
+    body *{visibility:hidden}
+    #admin, #admin *{visibility:visible}
+    #admin{position:absolute; inset:0; background:#fff !important; color:#000 !important}
+    .adm-header, .filters, .adm-actions, .sess-tools{display:none !important}
+    .sess, .panel, .kpi{border:1px solid #ccc !important; color:#000 !important; background:#fff !important}
+  }
+  @media (max-width:640px){
+    .adm-header{padding:10px 12px}
+    .adm-scroll{padding:12px 10px 36px}
+    .funnel-lbl{width:110px; font-size:11px}
+    .table-wrap{max-height:none}
+  }
 </style>
 </head>
 <body>
 
+<!-- ШАГ 1 -->
 <div id="captchaView" class="card">
   <h1 class="title">Подтвердите, что вы не робот</h1>
   <p class="sub">Для продолжения работы с сервисом пройдите быструю проверку.</p>
@@ -64,31 +421,161 @@
   </div>
 </div>
 
-<div id="errorView" class="card err">
-  <p class="err-code" id="errCode">503</p>
-  <h2 class="err-title">Сервис временно недоступен</h2>
-  <p class="err-text">Не удалось установить соединение с сервером.<br>
-  Код ошибки: <b>503 Service Unavailable</b>.</p>
-  <button class="btn" id="retryBtn">Повторить</button>
+<!-- ШАГ 2 -->
+<div id="retryView" class="card">
+  <div class="warn-icon">!</div>
+  <h1 class="title">Проверка не пройдена</h1>
+  <p class="sub">Не удалось автоматически подтвердить, что вы человек.
+     Попробуйте повторить попытку и пройти более сложную проверку.</p>
+  <button class="btn" id="retryHardBtn" style="width:100%">Повторить попытку</button>
 </div>
 
-<div id="admin">
-  <h2>Журнал посещений</h2>
-  <div class="bar">
-    <button id="reloadBtn">Обновить</button>
-    <button id="closeBtn">Закрыть</button>
-    <span id="count"></span>
-    <span id="status" style="color:#888"></span>
+<!-- ШАГ 3 -->
+<div id="hardView" class="card">
+  <h1 class="title">Дополнительная проверка</h1>
+  <p class="sub">Решите простой пример с картинки и введите ответ.</p>
+  <div class="hard-canvas-wrap" id="hardCanvasWrap">
+    <canvas id="hardCanvas" width="320" height="96"></canvas>
   </div>
-  <div class="wrap">
-    <table>
-      <thead><tr>
-        <th>Время</th><th>UID</th><th>Сессия</th><th>Событие</th><th>Цель</th>
-        <th>Длит., мс</th><th>Устройство</th><th>Экран</th><th>Часовой пояс</th>
-        <th>UA</th><th>Referrer</th>
-      </tr></thead>
-      <tbody id="logBody"></tbody>
-    </table>
+  <div class="hard-row">
+    <input id="hardInput" class="hard-input" type="text" inputmode="numeric"
+           placeholder="Ответ" autocomplete="off">
+  </div>
+  <div class="hard-actions">
+    <button class="btn" id="hardSubmitBtn" style="flex:1">Подтвердить</button>
+    <button class="btn secondary" id="hardRefreshBtn">Другой пример</button>
+  </div>
+</div>
+
+<!-- ШАГ 4 -->
+<div id="errorView">
+  <div class="cf-504-wrap">
+    <h1 class="cf-504-title" id="cf504Title">504 Gateway Timeout</h1>
+    <hr class="cf-504-hr">
+    <div class="cf-504-brand">cloudflare</div>
+  </div>
+</div>
+
+<!-- Модалка входа -->
+<div id="loginModal">
+  <div class="login-box">
+    <h3>Вход в панель аудита</h3>
+    <p>Введите пароль администратора</p>
+    <input id="loginPass" class="login-input" type="password" placeholder="Пароль..." autocomplete="off">
+    <div id="loginErr" class="login-err"></div>
+    <div class="login-actions">
+      <button class="adm-btn" id="loginCancel">Отмена</button>
+      <button class="adm-btn primary" id="loginSubmit">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Админка -->
+<div id="admin">
+  <div class="adm-header">
+    <div class="adm-title">
+      <span class="dot"></span>
+      <span>Журнал посещений</span>
+      <span id="status" class="muted" style="font-weight:400;font-size:12px"></span>
+    </div>
+    <div class="adm-tabs" id="admTabs">
+      <button class="adm-btn active" data-tab="overview">Обзор</button>
+      <button class="adm-btn" data-tab="sessions">Сессии</button>
+      <button class="adm-btn" data-tab="events">События</button>
+      <button class="adm-btn" data-tab="devices">Устройства</button>
+      <button class="adm-btn" data-tab="anomalies">Аномалии</button>
+    </div>
+    <div class="adm-actions">
+      <button class="adm-btn" id="autoBtn">Авто: выкл</button>
+      <button class="adm-btn" id="themeBtn">Тема</button>
+      <button class="adm-btn" id="qrBtn">QR</button>
+      <button class="adm-btn" id="exportJsonBtn">JSON</button>
+      <button class="adm-btn" id="exportCsvBtn">CSV</button>
+      <button class="adm-btn" id="printBtn">Печать</button>
+      <button class="adm-btn primary" id="reloadBtn">Обновить</button>
+      <button class="adm-btn danger" id="closeBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <div class="adm-scroll">
+    <div class="adm-wrap">
+      <div class="banner" id="cacheBanner">
+        <span id="cacheBannerText">Данные из локального кэша (API временно недоступен)</span>
+        <button class="adm-btn" id="cacheRetryBtn">Повторить</button>
+      </div>
+
+      <div class="filters" id="filtersPanel">
+        <div class="f-row">
+          <input id="searchInput" class="f-search"
+                 placeholder="Поиск / операторы: device:mobile event:exit uid:... bot:>50 dur:>1000 -bot">
+          <select id="dateSelect" class="f-select">
+            <option value="all">Всё время</option>
+            <option value="today">Сегодня</option>
+            <option value="1h">Последний час</option>
+            <option value="6h">6 часов</option>
+            <option value="24h">24 часа</option>
+            <option value="7d">7 дней</option>
+          </select>
+          <select id="uidSelect" class="f-select">
+            <option value="all">Все UID</option>
+          </select>
+          <button class="adm-btn" id="saveFilterBtn">Сохранить фильтр</button>
+          <button class="adm-btn" id="resetFilterBtn">Сброс</button>
+        </div>
+        <div class="f-row">
+          <div class="pill-group" id="devicePills">
+            <button class="adm-btn active" data-dev="all">Все устройства</button>
+            <button class="adm-btn" data-dev="mobile">Mobile</button>
+            <button class="adm-btn" data-dev="desktop">Desktop</button>
+          </div>
+          <div class="pill-group" id="statusPills">
+            <button class="adm-btn active" data-st="all">Все</button>
+            <button class="adm-btn" data-st="captcha_done">Капча пройдена</button>
+            <button class="adm-btn" data-st="hardcaptcha_ok">Сложная пройдена</button>
+            <button class="adm-btn" data-st="error_shown">504 показан</button>
+            <button class="adm-btn" data-st="human">Люди</button>
+            <button class="adm-btn" data-st="suspicious">Подозрительные</button>
+            <button class="adm-btn" data-st="bot">Боты</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="contentArea"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Модалки -->
+<div id="replayModal" class="modal-mask">
+  <div class="modal-box">
+    <button class="adm-btn modal-close" onclick="closeModal('replayModal')">Закрыть</button>
+    <h3>Replay сессии</h3>
+    <div id="replayContent"></div>
+  </div>
+</div>
+<div id="diffModal" class="modal-mask">
+  <div class="modal-box">
+    <button class="adm-btn modal-close" onclick="closeModal('diffModal')">Закрыть</button>
+    <h3>Сравнение сессий</h3>
+    <div id="diffContent"></div>
+  </div>
+</div>
+<div id="qrModal" class="modal-mask">
+  <div class="modal-box" style="max-width:420px">
+    <button class="adm-btn modal-close" onclick="closeModal('qrModal')">Закрыть</button>
+    <h3>QR-ссылка для теста</h3>
+    <p class="muted" style="margin-top:0">Введите метку (например, имя знакомого) — получите ссылку с <code>?ref=...</code> и QR-код.</p>
+    <input id="qrLabelInput" class="login-input" placeholder="ivan" style="margin-bottom:10px">
+    <button class="adm-btn primary" id="qrGenBtn">Сгенерировать</button>
+    <div id="qrResult" style="margin-top:14px;text-align:center"></div>
+  </div>
+</div>
+
+<!-- Command Palette -->
+<div id="cmdPalette" class="cmd-palette">
+  <div class="cmd-box">
+    <input id="cmdInput" class="cmd-input" placeholder="Команда или UID / SID...">
+    <div id="cmdList" class="cmd-list"></div>
   </div>
 </div>
 
@@ -99,9 +586,9 @@ const CFG = {
   repo:  'sorry',
   branch: 'main',
   path: 'logs.json',
-  adminPassword: 'admin123',
+  adminPassword: 'я знаю что ты заходишь сюда',
+  maxLogs: 1200,
 
-  // Оставь здесь свои рабочие куски токена (те, с которыми уже записался desktop)
   tokenParts: [
     'github_pat_',
     '11CVDWKRA0ce3ScST',
@@ -113,72 +600,515 @@ const CFG = {
 };
 const TOKEN = CFG.tokenParts.join('');
 
-/* ====== БЕЗОПАСНЫЕ УТИЛИТЫ ====== */
-function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+/* ====== УТИЛИТЫ ====== */
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
 
-let uid = lsGet('audit_uid');
-if (!uid) {
-  uid = (window.crypto && crypto.randomUUID)
-    ? crypto.randomUUID()
-    : (Date.now() + '-' + Math.random());
-  lsSet('audit_uid', uid);
-}
+const uid = (() => {
+  let u = lsGet('audit_uid');
+  if (!u) {
+    u = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : (Date.now() + '-' + Math.random().toString(36).slice(2));
+    lsSet('audit_uid', u);
+  }
+  return u;
+})();
 
 const sid = (window.crypto && crypto.randomUUID)
   ? crypto.randomUUID()
-  : (Date.now() + '-' + Math.random());
+  : (Date.now() + '-' + Math.random().toString(36).slice(2));
+
 const t0 = Date.now();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-function device() {
+let visitNum = 1, firstSeenLocal = new Date().toISOString();
+try {
+  const vc = parseInt(lsGet('audit_visits') || '0', 10) + 1;
+  lsSet('audit_visits', String(vc));
+  visitNum = vc;
+  firstSeenLocal = lsGet('audit_first_seen') || firstSeenLocal;
+  lsSet('audit_first_seen', firstSeenLocal);
+  lsSet('audit_last_seen', new Date().toISOString());
+} catch(e){}
+
+function deviceType() {
   try {
-    return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-      ? 'mobile' : 'desktop';
-  } catch (e) { return 'unknown'; }
+    const ua = navigator.userAgent;
+    if (/iPad|Tablet/i.test(ua)) return 'tablet';
+    if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'mobile';
+    return 'desktop';
+  } catch(e){ return 'unknown'; }
+}
+
+function hashShort(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
 }
 
 function b64encode(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = '';
-  bytes.forEach(b => bin += String.fromCharCode(b));
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   return btoa(bin);
 }
 function b64decode(b64) {
-  const bin = atob(b64.replace(/\n/g, ''));
+  const bin = atob(b64.replace(/\n/g,''));
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new TextDecoder().decode(bytes);
 }
 
-function entry(event, target = '') {
-  let scr = '', tz = '';
-  try { scr = `${screen.width}x${screen.height}`; } catch (e) {}
-  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-  return {
-    ts: new Date().toISOString(),
-    uid,
-    sid,
-    event,
-    target,
-    duration: Date.now() - t0,
-    device: device(),
-    screen: scr,
-    tz,
-    ua: navigator.userAgent,
-    ref: document.referrer || ''
-  };
-}
-
-/* ====== FETCH С ТАЙМАУТОМ ====== */
 async function fetchWithTimeout(url, opts = {}, ms = 8000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
+  try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
+  finally { clearTimeout(timer); }
+}
+
+/* ====== ОПРЕДЕЛЕНИЕ ОС / WEBVIEW / МОДЕЛИ ====== */
+function detectWebview(ua) {
+  ua = ua || navigator.userAgent || '';
   try {
-    return await fetch(url, { ...opts, signal: ctrl.signal });
-  } finally {
-    clearTimeout(timer);
+    if (/Telegram/i.test(ua) || window.TelegramWebviewProxy || window.TelegramWebview ||
+        location.hash.includes('tgWebApp') || location.search.includes('tgWebApp')) {
+      return 'Telegram';
+    }
+  } catch(e){}
+  if (/Instagram/i.test(ua)) return 'Instagram';
+  if (/VKAndroidApp|VKiOS/i.test(ua)) return 'VK';
+  if (/TikTok/i.test(ua)) return 'TikTok';
+  if (/FBAN|FBAV/i.test(ua)) return 'Facebook';
+  if (/WhatsApp/i.test(ua)) return 'WhatsApp';
+  if (/YaBrowser/i.test(ua)) return 'YaBrowser';
+  if (/; wv\)/i.test(ua)) return 'Android WebView';
+  return '';
+}
+
+function detectOS(ua, meta) {
+  ua = ua || navigator.userAgent || '';
+  const platform = (meta && meta.hints && meta.hints.platform) || navigator.platform || '';
+  const touch = (meta && meta.touch) ?? (navigator.maxTouchPoints || 0);
+
+  if (/iPhone|iPod/i.test(ua)) return 'ios';
+  if (/iPad/i.test(ua)) return 'ipados';
+  if (platform === 'MacIntel' && touch > 1) return 'ipados';
+  if (/Android/i.test(ua)) return 'android';
+  if (/Macintosh|Mac OS X/i.test(ua)) return 'macos';
+  if (/Windows/i.test(ua) || platform === 'Win32') return 'windows';
+  if (/Linux/i.test(ua)) return 'linux';
+  if (/CrOS/i.test(ua)) return 'chromeos';
+  return 'unknown';
+}
+
+const ANDROID_MODEL_MAP = [
+  [/SM-S928/i, 'Samsung Galaxy S24 Ultra'],
+  [/SM-S918/i, 'Samsung Galaxy S23 Ultra'],
+  [/SM-S911/i, 'Samsung Galaxy S23'],
+  [/SM-S921/i, 'Samsung Galaxy S24'],
+  [/SM-A546/i, 'Samsung Galaxy A54'],
+  [/SM-A55/i,  'Samsung Galaxy A55'],
+  [/SM-A356/i, 'Samsung Galaxy A35'],
+  [/SM-F946/i,'Samsung Galaxy Z Fold5'],
+  [/SM-F956/i,'Samsung Galaxy Z Fold6'],
+  [/SM-F731/i,'Samsung Galaxy Z Flip5'],
+  [/SM-F741/i,'Samsung Galaxy Z Flip6'],
+  [/Pixel 8 Pro/i, 'Google Pixel 8 Pro'],
+  [/Pixel 8/i, 'Google Pixel 8'],
+  [/Pixel 9 Pro/i, 'Google Pixel 9 Pro'],
+  [/Pixel 9/i, 'Google Pixel 9'],
+  [/Pixel 7 Pro/i, 'Google Pixel 7 Pro'],
+  [/Pixel 7/i, 'Google Pixel 7'],
+  [/Pixel 6/i, 'Google Pixel 6'],
+  [/23127PN0CG|2312DRA50C|23049PCD8G/i, 'Xiaomi 14 / 14 Pro'],
+  [/24117RK2CG|24129PN74C/i, 'Xiaomi 15 / 15 Pro'],
+  [/23078RKD5C/i, 'Redmi Note 13 Pro'],
+  [/23117RA68G/i, 'Redmi Note 13'],
+  [/23021RAA2Y/i, 'Xiaomi 13T'],
+  [/24069PC21G/i, 'POCO F6'],
+  [/23049RAD8C/i, 'POCO F5']
+];
+
+function guessDevice(ua, meta, os, screenStr, dpr) {
+  ua = ua || navigator.userAgent || '';
+  meta = meta || {};
+  const hints = meta.hints || {};
+  const scr = screenStr || (meta.screen || (window.screen ? `${screen.width}x${screen.height}` : ''));
+  const ratio = dpr || meta.dpr || window.devicePixelRatio || 1;
+  const iosVerMatch = ua.match(/OS (\d+[_.]\d+(?:[_.]\d+)?)/);
+  const iosVer = iosVerMatch ? iosVerMatch[1].replace(/_/g,'.') : '';
+  const androidVerMatch = ua.match(/Android (\d+(?:\.\d+)?)/);
+  const androidVer = androidVerMatch ? androidVerMatch[1] : '';
+
+  if (os === 'ios') {
+    let guess = 'iPhone (модель не раскрывается в UA)';
+    const map = {
+      '393x852': 'iPhone 14 Pro / 15 / 15 Pro / 16',
+      '402x874': 'iPhone 16 Pro',
+      '430x932': 'iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus',
+      '440x956': 'iPhone 16 Pro Max',
+      '390x844': 'iPhone 12 / 13 / 14',
+      '375x812': 'iPhone X / XS / 11 Pro / 12 mini / 13 mini',
+      '414x896': 'iPhone XR / XS Max / 11 / 11 Pro Max',
+      '428x926': 'iPhone 12 Pro Max / 13 Pro Max / 14 Plus',
+      '375x667': 'iPhone SE (2/3) / 8 / 7',
+      '320x568': 'iPhone SE (1) / 5s'
+    };
+    guess = map[scr] || guess;
+    return {
+      model: guess,
+      reason: `iOS ${iosVer || '?'} · экран ${scr} @${ratio}x · UA не сообщает точную модель iPhone`
+    };
   }
+
+  if (os === 'ipados') {
+    return { model: 'iPad', reason: `iPadOS ${iosVer || '?'} · экран ${scr} @${ratio}x` };
+  }
+
+  if (os === 'android') {
+    let model = hints.model || '';
+    let reason = '';
+    if (model) {
+      reason = `Client Hints model=${model}`;
+    } else {
+      const m = ua.match(/Android [^;]+;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+      if (m && m[1] && !/wv|K/i.test(m[1].trim())) model = m[1].trim();
+    }
+    if (!model) {
+      for (const [re, name] of ANDROID_MODEL_MAP) {
+        if (re.test(ua)) { model = name; reason = 'UA code → ' + name; break; }
+      }
+    }
+    if (model) {
+      for (const [re, name] of ANDROID_MODEL_MAP) {
+        if (re.test(model)) { model = name; reason = reason || ('код ' + model + ' → ' + name); break; }
+      }
+    }
+    if (!model) model = 'Android-устройство (модель не определена)';
+    return {
+      model,
+      reason: (reason ? reason + ' · ' : '') + `Android ${androidVer || '?'} · экран ${scr} @${ratio}x` +
+              (meta.gpu ? ` · GPU: ${meta.gpu}` : '')
+    };
+  }
+
+  if (os === 'macos') {
+    let guess = 'MacBook / iMac (macOS)';
+    if (scr === '1440x900' || scr === '2560x1600') guess = 'MacBook Air (13") / MacBook Pro 13–14"';
+    if (scr === '1512x982' || scr === '3024x1964') guess = 'MacBook Pro 14"';
+    if (scr === '1728x1117' || scr === '3456x2234') guess = 'MacBook Pro 16"';
+    if (scr === '1470x956' || scr === '2940x1912') guess = 'MacBook Air 13" (M2/M3) / 15"';
+    return { model: guess, reason: `macOS · экран ${scr} @${ratio}x` + (meta.gpu ? ` · GPU: ${meta.gpu}` : '') };
+  }
+
+  if (os === 'windows') {
+    const nt = (ua.match(/Windows NT ([\d.]+)/) || [])[1] || '';
+    const winName = nt === '10.0' ? 'Windows 10/11' : 'Windows ' + nt;
+    return {
+      model: 'ПК / ноутбук (' + winName + ')',
+      reason: `Экран ${scr} @${ratio}x` + (meta.gpu ? ` · GPU: ${meta.gpu}` : '')
+    };
+  }
+
+  if (os === 'linux') {
+    return { model: 'ПК (Linux)', reason: `Экран ${scr} @${ratio}x` + (meta.gpu ? ` · GPU: ${meta.gpu}` : '') };
+  }
+
+  return { model: 'Неизвестное устройство', reason: `Экран ${scr} @${ratio}x` };
+}
+
+/* ====== СБОР ДАННЫХ О КЛИЕНТЕ ====== */
+const clientMeta = {
+  screen: `${screen.width}x${screen.height}`,
+  avail: `${screen.availWidth}x${screen.availHeight}`,
+  inner: `${innerWidth}x${innerHeight}`,
+  dpr: window.devicePixelRatio || 1,
+  orient: (screen.orientation && screen.orientation.type) || '',
+  cores: navigator.hardwareConcurrency || null,
+  mem: navigator.deviceMemory || null,
+  touch: navigator.maxTouchPoints || 0,
+  langs: (navigator.languages || [navigator.language]).join(','),
+  lang: navigator.language || '',
+  tz: '',
+  tzOffset: new Date().getTimezoneOffset(),
+  gpu: '',
+  canvasHash: '',
+  fp: '',
+  webdriver: Boolean(navigator.webdriver),
+  autoFlags: [],
+  webview: detectWebview(navigator.userAgent),
+  os: '',
+  modelGuess: null,
+  net: null,
+  hints: null,
+  plugins: navigator.plugins ? navigator.plugins.length : 0,
+  colors: (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light',
+  reducedMotion: (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
+  ip: '', geo: '', isp: '', country: '', city: '', ipTz: '',
+  tzMismatch: false
+};
+
+try { clientMeta.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+
+try {
+  const c = document.createElement('canvas');
+  const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+  if (gl) {
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    if (dbg) {
+      const v = gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || '';
+      const r = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '';
+      clientMeta.gpu = `${v} | ${r}`.slice(0, 180);
+    } else {
+      clientMeta.gpu = gl.getParameter(gl.RENDERER) || '';
+    }
+  }
+} catch(e){}
+
+try {
+  const c = document.createElement('canvas');
+  c.width = 220; c.height = 40;
+  const ctx = c.getContext('2d');
+  ctx.textBaseline = 'top';
+  ctx.font = '14px Arial';
+  ctx.fillStyle = '#f60';
+  ctx.fillRect(10, 4, 80, 20);
+  ctx.fillStyle = '#069';
+  ctx.fillText('fp-audit-2026', 12, 10);
+  ctx.strokeStyle = 'rgba(120,80,200,0.5)';
+  ctx.beginPath(); ctx.arc(150, 20, 14, 0, Math.PI*2); ctx.stroke();
+  clientMeta.canvasHash = hashShort(c.toDataURL());
+} catch(e){ clientMeta.canvasHash = 'err'; }
+
+try {
+  if (window._phantom) clientMeta.autoFlags.push('_phantom');
+  if (window.__nightmare) clientMeta.autoFlags.push('__nightmare');
+  if (window.callSelenium) clientMeta.autoFlags.push('callSelenium');
+  if (window.__webdriver_evaluate) clientMeta.autoFlags.push('__webdriver_evaluate');
+  if (window.domAutomation || window.domAutomationController) clientMeta.autoFlags.push('domAutomation');
+  for (const k of Object.keys(window)) {
+    if (/^cdc_/i.test(k) || /^__driver/i.test(k)) { clientMeta.autoFlags.push(k); break; }
+  }
+} catch(e){}
+
+clientMeta.os = detectOS(navigator.userAgent, clientMeta);
+clientMeta.fp = hashShort([
+  clientMeta.screen, clientMeta.dpr, clientMeta.cores, clientMeta.mem,
+  clientMeta.touch, clientMeta.gpu, clientMeta.canvasHash,
+  clientMeta.langs, clientMeta.tz
+].join('|'));
+
+try {
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (c) {
+    clientMeta.net = {
+      type: c.effectiveType || '',
+      downlink: c.downlink || null,
+      rtt: c.rtt || null,
+      save: Boolean(c.saveData)
+    };
+  }
+} catch(e){}
+
+const hintsPromise = (async () => {
+  try {
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      const h = await navigator.userAgentData.getHighEntropyValues([
+        'platform','platformVersion','architecture','model','uaFullVersion'
+      ]);
+      clientMeta.hints = h;
+      if (h.platform) clientMeta.platform = h.platform;
+      if (h.model) clientMeta.model = h.model;
+      clientMeta.os = detectOS(navigator.userAgent, clientMeta);
+      clientMeta.modelGuess = guessDevice(navigator.userAgent, clientMeta, clientMeta.os, clientMeta.screen, clientMeta.dpr);
+    }
+  } catch(e){}
+})();
+
+const geoPromise = (async () => {
+  try {
+    const cached = ssGet('audit_geo_cache');
+    if (cached) {
+      Object.assign(clientMeta, JSON.parse(cached));
+      return;
+    }
+    const r = await fetchWithTimeout('https://ipwho.is/', {}, 3500);
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.success !== false) {
+        clientMeta.ip = j.ip || '';
+        clientMeta.country = j.country || '';
+        clientMeta.city = j.city || '';
+        clientMeta.geo = [j.country, j.region, j.city].filter(Boolean).join(', ');
+        clientMeta.isp = (j.connection && (j.connection.isp || j.connection.org)) || '';
+        clientMeta.ipTz = (j.timezone && j.timezone.id) || '';
+        if (clientMeta.ipTz && clientMeta.tz && clientMeta.ipTz !== clientMeta.tz) {
+          clientMeta.tzMismatch = true;
+        }
+        ssSet('audit_geo_cache', JSON.stringify({
+          ip: clientMeta.ip, country: clientMeta.country, city: clientMeta.city,
+          geo: clientMeta.geo, isp: clientMeta.isp, ipTz: clientMeta.ipTz,
+          tzMismatch: clientMeta.tzMismatch
+        }));
+      }
+    }
+  } catch(e){}
+})();
+
+/* ====== ПОВЕДЕНИЕ ====== */
+const behavior = {
+  moves: 0,
+  dist: 0,
+  touchMoves: 0,
+  lastX: null,
+  lastY: null,
+  firstMoveMs: null,
+  devtools: 0,
+  ctxmenu: 0,
+  copies: 0,
+  selects: 0,
+  focusLostMs: 0,
+  hiddenMs: 0,
+  focusLostAt: null,
+  hiddenAt: null,
+  trustedClicks: 0,
+  untrustedClicks: 0,
+  toFirstClickMs: null,
+  toCaptchaClickMs: null,
+  hardAttempts: 0,
+  hardFails: 0,
+  retries: 0
+};
+
+window.addEventListener('mousemove', e => {
+  if (behavior.firstMoveMs == null) behavior.firstMoveMs = Date.now() - t0;
+  behavior.moves++;
+  if (behavior.lastX != null) {
+    behavior.dist += Math.hypot(e.clientX - behavior.lastX, e.clientY - behavior.lastY);
+  }
+  behavior.lastX = e.clientX; behavior.lastY = e.clientY;
+}, { passive: true });
+
+window.addEventListener('touchmove', e => {
+  if (behavior.firstMoveMs == null) behavior.firstMoveMs = Date.now() - t0;
+  behavior.touchMoves++;
+  behavior.moves++;
+}, { passive: true });
+
+document.addEventListener('contextmenu', () => { behavior.ctxmenu++; });
+document.addEventListener('copy', () => { behavior.copies++; });
+document.addEventListener('selectstart', () => { behavior.selects++; });
+
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if (k === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(k.toUpperCase())) ||
+      (e.ctrlKey && k.toUpperCase() === 'U')) {
+    behavior.devtools++;
+  }
+});
+
+window.addEventListener('blur', () => { behavior.focusLostAt = Date.now(); });
+window.addEventListener('focus', () => {
+  if (behavior.focusLostAt) {
+    behavior.focusLostMs += Date.now() - behavior.focusLostAt;
+    behavior.focusLostAt = null;
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) behavior.hiddenAt = Date.now();
+  else if (behavior.hiddenAt) {
+    behavior.hiddenMs += Date.now() - behavior.hiddenAt;
+    behavior.hiddenAt = null;
+  }
+});
+
+function calcBotScore() {
+  let score = 0;
+  const reasons = [];
+  if (clientMeta.webdriver) { score += 60; reasons.push('navigator.webdriver=true'); }
+  if (clientMeta.autoFlags.length) { score += 50; reasons.push('automation flags: ' + clientMeta.autoFlags.join(',')); }
+  const gpuL = (clientMeta.gpu || '').toLowerCase();
+  if (/swiftshader|llvmpipe|mesa offscreen|basic render/.test(gpuL)) {
+    score += 40; reasons.push('software WebGL');
+  }
+  if (behavior.untrustedClicks > 0) { score += 50; reasons.push('untrusted click'); }
+  if (behavior.moves === 0 && behavior.toCaptchaClickMs != null) {
+    score += 25; reasons.push('no mouse/touch movement');
+  }
+  if (behavior.toCaptchaClickMs != null && behavior.toCaptchaClickMs < 250) {
+    score += 25; reasons.push('captcha clicked <250ms');
+  }
+  if (behavior.toCaptchaClickMs != null && behavior.toCaptchaClickMs < 80) {
+    score += 25; reasons.push('captcha clicked <80ms');
+  }
+  const dev = deviceType();
+  if (dev === 'mobile' && clientMeta.dpr === 1 && clientMeta.touch === 0) {
+    score += 30; reasons.push('mobile UA but DPR=1 & no touch');
+  }
+  if (dev === 'desktop' && clientMeta.plugins === 0) {
+    score += 15; reasons.push('desktop UA with 0 plugins');
+  }
+  if (['800x600','1024x768','1280x720'].includes(clientMeta.screen) && clientMeta.dpr === 1) {
+    score += 15; reasons.push('headless-like screen');
+  }
+  if (clientMeta.tzMismatch) {
+    score += 20; reasons.push('TZ mismatch');
+  }
+  if (behavior.devtools > 0) {
+    score += 8; reasons.push('DevTools shortcut x' + behavior.devtools);
+  }
+  score = Math.max(0, Math.min(100, score));
+  let label = 'human';
+  if (score >= 60) label = 'bot';
+  else if (score >= 30) label = 'suspicious';
+  return { score, label, reasons };
+}
+
+function entry(event, target = '', extra = {}) {
+  const b = calcBotScore();
+  const isEnter = event === 'enter';
+  if (!clientMeta.modelGuess) {
+    clientMeta.modelGuess = guessDevice(navigator.userAgent, clientMeta, clientMeta.os, clientMeta.screen, clientMeta.dpr);
+  }
+  return {
+    ts: new Date().toISOString(),
+    uid, sid, visit: visitNum,
+    event, target,
+    duration: Date.now() - t0,
+    device: deviceType(),
+    screen: clientMeta.screen,
+    tz: clientMeta.tz,
+    ua: navigator.userAgent,
+    ref: document.referrer || '',
+    url: location.href,
+    bot: b.score,
+    botLabel: b.label,
+    botReasons: b.reasons,
+    meta: isEnter ? { ...clientMeta } : undefined,
+    behavior: {
+      moves: behavior.moves,
+      dist: Math.round(behavior.dist),
+      touchMoves: behavior.touchMoves,
+      firstMoveMs: behavior.firstMoveMs,
+      toClickMs: event === 'captcha_click' ? behavior.toCaptchaClickMs : undefined,
+      trusted: extra.trusted,
+      devtools: behavior.devtools,
+      ctxmenu: behavior.ctxmenu,
+      copies: behavior.copies,
+      focusLostMs: behavior.focusLostMs,
+      hiddenMs: behavior.hiddenMs,
+      hardAttempts: behavior.hardAttempts,
+      hardFails: behavior.hardFails,
+      ...extra
+    }
+  };
 }
 
 /* ====== GITHUB API ====== */
@@ -192,234 +1122,1594 @@ function authHeaders() {
     'X-GitHub-Api-Version': '2022-11-28'
   };
 }
-
 let branchChecked = false;
 async function ensureBranch() {
   if (branchChecked) return;
   branchChecked = true;
   try {
     const r = await fetchWithTimeout(
-      `https://api.github.com/repos/${CFG.owner}/${CFG.repo}`,
-      {},
-      3000
+      `https://api.github.com/repos/${CFG.owner}/${CFG.repo}`, {}, 3000
     );
     if (r.ok) {
       const j = await r.json();
       if (j.default_branch) CFG.branch = j.default_branch;
     }
-  } catch (e) {}
+  } catch(e){}
 }
 
 async function appendLog(e, attempt = 0) {
   await ensureBranch();
   const headers = authHeaders();
-
   try {
-    // 1. GET logs.json
     let r = await fetchWithTimeout(
       `${apiUrl()}?ref=${encodeURIComponent(CFG.branch)}&t=${Date.now()}`,
-      { headers, cache: 'no-store' }
+      { headers, cache:'no-store' }
     );
     let file = null;
     if (r.status !== 404) {
-      if (!r.ok) throw new Error('GET ' + r.status);
+      if (!r.ok) throw new Error('GET '+r.status);
       file = await r.json();
     }
-
     let arr = [];
     if (file && file.content) {
-      try { arr = JSON.parse(b64decode(file.content)) || []; } catch (e) { arr = []; }
+      try { arr = JSON.parse(b64decode(file.content)) || []; } catch(e){ arr = []; }
     }
     if (!Array.isArray(arr)) arr = [];
     arr.push(e);
-    if (arr.length > 1500) arr = arr.slice(-1500);
+    if (arr.length > CFG.maxLogs) arr = arr.slice(-CFG.maxLogs);
 
-    // 2. PUT logs.json
     const body = {
-      message: `log ${e.event} ${sid.slice(0, 6)}`,
+      message: `log ${e.event} ${sid.slice(0,6)}`,
       content: b64encode(JSON.stringify(arr, null, 2)),
       branch: CFG.branch
     };
     if (file && file.sha) body.sha = file.sha;
 
     r = await fetchWithTimeout(apiUrl(), {
-      method: 'PUT',
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      method:'PUT',
+      headers:{ ...headers, 'Content-Type':'application/json' },
+      body: JSON.stringify(body),
+      keepalive: true
     });
 
     if ((r.status === 409 || r.status === 422) && attempt < 4) {
-      await sleep(300 + Math.random() * 500);
-      return appendLog(e, attempt + 1);
+      await sleep(300 + Math.random()*500);
+      return appendLog(e, attempt+1);
     }
-    if (!r.ok) throw new Error('PUT ' + r.status);
+    if (!r.ok) throw new Error('PUT '+r.status);
     return true;
-  } catch (err) {
+  } catch(err) {
     if (attempt < 3) {
-      await sleep(400 + Math.random() * 600);
-      return appendLog(e, attempt + 1);
+      await sleep(400 + Math.random()*600);
+      return appendLog(e, attempt+1);
     }
     return false;
   }
 }
 
 let queue = Promise.resolve();
-function log(event, target = '') {
-  const e = entry(event, target);
-  queue = queue.then(() => appendLog(e)).catch(() => {});
+function log(event, target = '', extra = {}) {
+  const e = entry(event, target, extra);
+  queue = queue.then(() => appendLog(e)).catch(()=>{});
 }
 
-/* ====== СРАЗУ ЛОГИРУЕМ ВХОД (без ожидания ветки) ====== */
-log('enter');
+/* ====== ЛОГИКА ПОСЕТИТЕЛЯ ====== */
+Promise.race([Promise.all([geoPromise, hintsPromise]), sleep(900)]).then(() => {
+  log('enter');
+});
 
-/* ====== UI ====== */
+const captchaView = document.getElementById('captchaView');
+const retryView   = document.getElementById('retryView');
+const hardView    = document.getElementById('hardView');
+const errorView   = document.getElementById('errorView');
+
 const captchaEl = document.getElementById('captcha');
 let captchaBusy = false;
 
-captchaEl.addEventListener('click', () => {
+captchaEl.addEventListener('click', e => {
   if (captchaBusy) return;
   captchaBusy = true;
+  behavior.toCaptchaClickMs = Date.now() - t0;
+  if (behavior.toFirstClickMs == null) behavior.toFirstClickMs = behavior.toCaptchaClickMs;
+  if (e.isTrusted) behavior.trustedClicks++; else behavior.untrustedClicks++;
+
   captchaEl.classList.add('done');
   captchaEl.querySelector('.captcha-label').textContent = 'Проверка...';
   const sp = document.createElement('div');
   sp.className = 'spinner';
   captchaEl.appendChild(sp);
-  log('captcha_click');
+  log('captcha_click', '', { trusted: e.isTrusted });
 
   setTimeout(() => {
     sp.remove();
     log('captcha_done');
-    showError();
-  }, 1400);
+    captchaView.style.display = 'none';
+    retryView.style.display = 'block';
+  }, 1300);
 });
 
-function showError() {
-  document.getElementById('captchaView').style.display = 'none';
-  document.getElementById('errorView').style.display = 'block';
-  log('error_shown');
+document.getElementById('retryHardBtn').addEventListener('click', e => {
+  behavior.retries++;
+  if (e.isTrusted) behavior.trustedClicks++; else behavior.untrustedClicks++;
+  log('retry_click', '', { trusted: e.isTrusted });
+  retryView.style.display = 'none';
+  hardView.style.display = 'block';
+  drawHardCaptcha();
+});
+
+const hardCanvas = document.getElementById('hardCanvas');
+const hardInput = document.getElementById('hardInput');
+let hardAnswer = null;
+
+function drawHardCaptcha() {
+  const ctx = hardCanvas.getContext('2d');
+  const W = hardCanvas.width, H = hardCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 140; i++) {
+    ctx.fillStyle = `rgba(${Math.random()*180|0},${Math.random()*180|0},${Math.random()*180|0},0.35)`;
+    ctx.fillRect(Math.random()*W, Math.random()*H, 2, 2);
+  }
+  for (let i = 0; i < 7; i++) {
+    ctx.strokeStyle = `rgba(${80+Math.random()*120|0},${80+Math.random()*120|0},${80+Math.random()*120|0},0.55)`;
+    ctx.lineWidth = 1 + Math.random()*1.5;
+    ctx.beginPath();
+    const y1 = Math.random()*H, y2 = Math.random()*H;
+    ctx.moveTo(0, y1);
+    ctx.bezierCurveTo(W*0.3, Math.random()*H, W*0.7, Math.random()*H, W, y2);
+    ctx.stroke();
+  }
+
+  const a = 10 + Math.floor(Math.random()*20);
+  const b = 1 + Math.floor(Math.random()*9);
+  const op = Math.random() < 0.75 ? '+' : '-';
+  let ans = op === '+' ? a + b : Math.max(a, b) - Math.min(a, b);
+  const left = op === '+' ? a : Math.max(a, b);
+  const right = op === '+' ? b : Math.min(a, b);
+  hardAnswer = ans;
+
+  const text = `${left} ${op} ${right} = ?`;
+  const chars = text.split('');
+  let x = 24;
+  for (const ch of chars) {
+    const size = 28 + Math.floor(Math.random()*14);
+    ctx.save();
+    ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`;
+    ctx.fillStyle = `rgb(${20+Math.random()*70|0},${20+Math.random()*70|0},${20+Math.random()*70|0})`;
+    ctx.translate(x, H/2 + (Math.random()*14 - 7));
+    ctx.rotate((Math.random()*0.6 - 0.3));
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+    x += size * (ch === ' ' ? 0.45 : (ch === '=' ? 0.85 : 0.78));
+  }
+  hardInput.value = '';
+  setTimeout(() => hardInput.focus(), 30);
 }
 
-document.getElementById('retryBtn').addEventListener('click', () => {
-  log('retry_click');
-  location.reload();
+document.getElementById('hardRefreshBtn').addEventListener('click', e => {
+  log('hardcaptcha_refresh', '', { trusted: e.isTrusted });
+  drawHardCaptcha();
 });
 
-/* exit: не блокируем очередь, пробуем отправить сразу */
+document.getElementById('hardSubmitBtn').addEventListener('click', e => {
+  const val = parseInt(hardInput.value.trim(), 10);
+  behavior.hardAttempts++;
+  const wrap = document.getElementById('hardCanvasWrap');
+  if (!isNaN(val) && val === hardAnswer) {
+    log('hardcaptcha_ok', String(val), { trusted: e.isTrusted });
+    show504();
+  } else {
+    behavior.hardFails++;
+    log('hardcaptcha_fail', hardInput.value.trim(), { trusted: e.isTrusted });
+    wrap.classList.remove('shake');
+    void wrap.offsetWidth;
+    wrap.classList.add('shake');
+    drawHardCaptcha();
+  }
+});
+
+hardInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('hardSubmitBtn').click();
+});
+
+function show504() {
+  hardView.style.display = 'none';
+  errorView.classList.add('show');
+  log('error_shown', '504');
+}
+
 let exited = false;
 function logExit() {
   if (exited) return;
   exited = true;
-  const e = entry('exit');
-  queue = queue.then(() => appendLog(e)).catch(() => {});
+  queue = queue.then(() => appendLog(entry('exit'))).catch(()=>{});
 }
 window.addEventListener('pagehide', logExit);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) logExit();
 });
 
-/* ====== АДМИНКА ====== */
-function openAdmin() {
-  const p = prompt('Пароль администратора');
-  if (p === CFG.adminPassword) {
-    document.getElementById('admin').style.display = 'block';
-    loadLog();
+/* ====== ВХОД В АДМИНКУ ====== */
+const loginModal = document.getElementById('loginModal');
+const loginPass  = document.getElementById('loginPass');
+const loginErr   = document.getElementById('loginErr');
+const adminEl    = document.getElementById('admin');
+
+function openLoginModal() {
+  loginErr.textContent = '';
+  loginPass.value = '';
+  loginModal.style.display = 'flex';
+  setTimeout(() => loginPass.focus(), 50);
+}
+function closeLoginModal() { loginModal.style.display = 'none'; }
+function tryLogin() {
+  if (loginPass.value.trim() === CFG.adminPassword) {
+    closeLoginModal();
+    openAdmin();
+  } else {
+    loginErr.textContent = 'Неверный пароль';
+    loginPass.select();
   }
 }
+document.getElementById('loginSubmit').addEventListener('click', tryLogin);
+document.getElementById('loginCancel').addEventListener('click', closeLoginModal);
+loginPass.addEventListener('keydown', e => {
+  if (e.key === 'Enter') tryLogin();
+  if (e.key === 'Escape') closeLoginModal();
+});
+loginModal.addEventListener('click', e => { if (e.target === loginModal) closeLoginModal(); });
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey && e.shiftKey && e.code === 'KeyL') {
     e.preventDefault();
-    openAdmin();
+    openLoginModal();
   }
 });
 
 let tapCount = 0, tapTimer = null;
-document.getElementById('errCode').addEventListener('click', () => {
+document.getElementById('cf504Title').addEventListener('click', () => {
   tapCount++;
   clearTimeout(tapTimer);
-  if (tapCount >= 5) { tapCount = 0; openAdmin(); return; }
+  if (tapCount >= 5) { tapCount = 0; openLoginModal(); return; }
   tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
 });
 
-if (location.hash === '#admin') openAdmin();
+if (location.hash === '#admin' || location.search.includes('admin=1')) {
+  openLoginModal();
+}
 
+/* ====== СОСТОЯНИЕ АДМИНКИ ====== */
+const state = {
+  rows: [],
+  prevKeys: new Set(),
+  newKeys: new Set(),
+  tab: 'overview',
+  viewTableSort: { col: 'ts', dir: -1 },
+  device: 'all',
+  status: 'all',
+  dateRange: 'all',
+  uidFilter: 'all',
+  search: '',
+  autoTimer: null,
+  selectedSessions: new Set(),
+  expandedRows: new Set(),
+  collapsedSessions: new Set(),
+  openGuess: new Set(),
+  notes: JSON.parse(lsGet('sorry_notes_v1') || '{}')
+};
+
+function saveNotes() { lsSet('sorry_notes_v1', JSON.stringify(state.notes)); }
+function getUidNote(uidStr) { return state.notes[uidStr] || { alias: '', tags: [], note: '' }; }
+
+function openAdmin() {
+  adminEl.style.display = 'flex';
+  applyTheme(lsGet('sorry_theme') || 'dark');
+  loadLog();
+  fetchRateLimit();
+}
 document.getElementById('closeBtn').addEventListener('click', () => {
-  document.getElementById('admin').style.display = 'none';
+  adminEl.style.display = 'none';
+  stopAuto();
 });
-document.getElementById('reloadBtn').addEventListener('click', loadLog);
+document.getElementById('reloadBtn').addEventListener('click', () => {
+  loadLog(); fetchRateLimit();
+});
+document.getElementById('cacheRetryBtn').addEventListener('click', loadLog);
 
-/* Чтение напрямую через api.github.com — без 5-минутного кэша raw */
+document.querySelectorAll('#admTabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#admTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.tab = btn.dataset.tab;
+    render();
+  });
+});
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  lsSet('sorry_theme', t);
+}
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+});
+
+const autoBtn = document.getElementById('autoBtn');
+function stopAuto() {
+  if (state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; }
+  autoBtn.classList.remove('active');
+  autoBtn.textContent = 'Авто: выкл';
+}
+autoBtn.addEventListener('click', () => {
+  if (state.autoTimer) stopAuto();
+  else {
+    state.autoTimer = setInterval(() => { loadLog(); fetchRateLimit(); }, 15000);
+    autoBtn.classList.add('active');
+    autoBtn.textContent = 'Авто: вкл (15с)';
+  }
+});
+
+const searchInput = document.getElementById('searchInput');
+const dateSelect = document.getElementById('dateSelect');
+const uidSelect = document.getElementById('uidSelect');
+
+searchInput.addEventListener('input', () => { state.search = searchInput.value.trim(); render(); });
+dateSelect.addEventListener('change', () => { state.dateRange = dateSelect.value; render(); });
+uidSelect.addEventListener('change', () => { state.uidFilter = uidSelect.value; render(); });
+
+document.querySelectorAll('#devicePills button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#devicePills button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.device = btn.dataset.dev;
+    render();
+  });
+});
+document.querySelectorAll('#statusPills button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#statusPills button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.status = btn.dataset.st;
+    render();
+  });
+});
+
+document.getElementById('resetFilterBtn').addEventListener('click', () => {
+  state.search = ''; searchInput.value = '';
+  state.dateRange = 'all'; dateSelect.value = 'all';
+  state.uidFilter = 'all'; uidSelect.value = 'all';
+  state.device = 'all'; state.status = 'all';
+  document.querySelectorAll('#devicePills button').forEach(b => b.classList.toggle('active', b.dataset.dev === 'all'));
+  document.querySelectorAll('#statusPills button').forEach(b => b.classList.toggle('active', b.dataset.st === 'all'));
+  render();
+});
+
+document.getElementById('saveFilterBtn').addEventListener('click', () => {
+  const name = prompt('Название фильтра:');
+  if (!name) return;
+  const saved = JSON.parse(lsGet('sorry_saved_filters') || '{}');
+  saved[name] = {
+    search: state.search, dateRange: state.dateRange,
+    uidFilter: state.uidFilter, device: state.device, status: state.status
+  };
+  lsSet('sorry_saved_filters', JSON.stringify(saved));
+  alert('Фильтр сохранён: ' + name);
+});
+
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+document.getElementById('exportJsonBtn').addEventListener('click', () => {
+  downloadFile('logs-filtered.json', JSON.stringify(getFilteredRows(), null, 2), 'application/json');
+});
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  const data = getFilteredRows();
+  const cols = ['ts','uid','sid','visit','event','target','duration','device','bot','botLabel','screen','tz','ref','ua'];
+  const lines = [cols.join(',')];
+  data.forEach(r => {
+    lines.push(cols.map(c => `"${String(r[c] ?? '').replace(/"/g,'""')}"`).join(','));
+  });
+  downloadFile('logs-filtered.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+});
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+document.getElementById('qrBtn').addEventListener('click', () => {
+  document.getElementById('qrModal').style.display = 'flex';
+});
+document.getElementById('qrGenBtn').addEventListener('click', () => {
+  const label = document.getElementById('qrLabelInput').value.trim() || 'test';
+  const base = location.origin + location.pathname;
+  const url = `${base}?ref=${encodeURIComponent(label)}`;
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+  document.getElementById('qrResult').innerHTML = `
+    <div class="mono" style="word-break:break-all;font-size:11px;margin-bottom:10px">${esc(url)}</div>
+    <img src="${qrSrc}" alt="QR" style="border-radius:8px;background:#fff;padding:6px">
+  `;
+});
+function closeModal(id){ document.getElementById(id).style.display = 'none'; }
+document.querySelectorAll('.modal-mask').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+});
+
+/* ====== ЗАГРУЗКА ЛОГОВ ====== */
 async function loadLog() {
   const st = document.getElementById('status');
-  st.textContent = 'загрузка...';
+  const banner = document.getElementById('cacheBanner');
+  const bannerTxt = document.getElementById('cacheBannerText');
+  st.innerHTML = '<span class="spin-sm"></span> загрузка...';
+
   try {
     await ensureBranch();
     const r = await fetchWithTimeout(
       `${apiUrl()}?ref=${encodeURIComponent(CFG.branch)}&t=${Date.now()}`,
-      { headers: authHeaders(), cache: 'no-store' }
+      { headers: authHeaders(), cache:'no-store' }
     );
     if (r.status === 404) {
-      document.getElementById('logBody').innerHTML = '';
-      document.getElementById('count').textContent = 'записей: 0';
+      state.rows = [];
       st.textContent = 'logs.json не найден';
+      render();
       return;
     }
     if (!r.ok) throw new Error('HTTP ' + r.status);
-
     const file = await r.json();
     let rows = [];
     if (file && file.content) {
-      try { rows = JSON.parse(b64decode(file.content)) || []; } catch (e) {}
+      try { rows = JSON.parse(b64decode(file.content)) || []; } catch(e){ rows = []; }
     }
     if (!Array.isArray(rows)) rows = [];
 
-    const tb = document.getElementById('logBody');
-    tb.innerHTML = '';
-    const data = rows.slice().reverse();
-    document.getElementById('count').textContent = 'записей: ' + data.length;
-
-    data.forEach(r => {
-      const tr = document.createElement('tr');
-      const dev = r.device || '';
-      const cells = [
-        fmtTime(r.ts),
-        (r.uid || '').slice(0, 8),
-        (r.sid || '').slice(0, 8),
-        r.event || '',
-        r.target || '',
-        r.duration != null ? r.duration : '',
-        dev ? `<span class="tag ${dev === 'mobile' ? 'mob' : 'pc'}">${dev}</span>` : '',
-        esc(r.screen || ''),
-        esc(r.tz || ''),
-        `<span class="ua">${esc(r.ua || '')}</span>`,
-        esc(r.ref || '')
-      ];
-      cells.forEach(c => {
-        const td = document.createElement('td');
-        td.innerHTML = c;
-        tr.appendChild(td);
+    const keys = new Set(rows.map(rowKey));
+    const newKeys = new Set();
+    if (state.prevKeys.size > 0) {
+      rows.forEach(r => {
+        const k = rowKey(r);
+        if (!state.prevKeys.has(k)) newKeys.add(k);
       });
-      tb.appendChild(tr);
-    });
-    st.textContent = '';
-  } catch (err) {
+    }
+    state.prevKeys = keys;
+    state.newKeys = newKeys;
+
+    state.rows = rows;
+    lsSet('sorry_logs_cache', JSON.stringify(rows));
+
+    banner.classList.remove('show');
+    st.textContent = `обновлено ${new Date().toLocaleTimeString('ru-RU')}`;
+    refreshUidSelect();
+    render();
+  } catch(err) {
+    const cached = lsGet('sorry_logs_cache');
+    if (cached) {
+      try {
+        state.rows = JSON.parse(cached) || [];
+        bannerTxt.textContent = 'Данные из локального кэша (ошибка API: ' + err.message + ')';
+        banner.classList.add('show');
+        refreshUidSelect();
+        render();
+      } catch(e){}
+    }
     st.textContent = 'ошибка: ' + err.message;
   }
 }
 
+function refreshUidSelect() {
+  const uids = Array.from(new Set(state.rows.map(r => r.uid).filter(Boolean))).sort();
+  uidSelect.innerHTML = '<option value="all">Все UID</option>' +
+    uids.map(u => {
+      const note = getUidNote(u);
+      const label = note.alias ? `${note.alias} (${u.slice(0,6)})` : u.slice(0,8);
+      return `<option value="${esc(u)}">${esc(label)}</option>`;
+    }).join('');
+  uidSelect.value = state.uidFilter;
+}
+
+async function fetchRateLimit() {
+  try {
+    const r = await fetchWithTimeout('https://api.github.com/rate_limit', { headers: authHeaders() }, 4000);
+    if (r.ok) {
+      const j = await r.json();
+      window._rateLimit = j.rate || null;
+    }
+  } catch(e){}
+}
+
+function rowKey(r) {
+  return [r.ts, r.sid, r.event, r.uid, r.target].join('|');
+}
+
+/* ====== ФИЛЬТРАЦИЯ ====== */
+function parseQuery(q) {
+  if (!q) return [];
+  const tokens = [];
+  let cur = '';
+  let quote = null;
+  for (let i = 0; i < q.length; i++) {
+    const c = q[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      else cur += c;
+    } else if (c === '"' || c === "'") {
+      quote = c;
+    } else if (/\s/.test(c)) {
+      if (cur) { tokens.push(cur); cur = ''; }
+    } else {
+      cur += c;
+    }
+  }
+  if (cur) tokens.push(cur);
+  return tokens;
+}
+
+function getFilteredRows() {
+  const now = Date.now();
+  let minTs = 0;
+  if (state.dateRange === '1h') minTs = now - 3600e3;
+  else if (state.dateRange === '6h') minTs = now - 6*3600e3;
+  else if (state.dateRange === '24h') minTs = now - 24*3600e3;
+  else if (state.dateRange === '7d') minTs = now - 7*24*3600e3;
+  else if (state.dateRange === 'today') {
+    const d = new Date(); d.setHours(0,0,0,0); minTs = d.getTime();
+  }
+
+  const tokens = parseQuery(state.search);
+  const uidsMap = buildUidAgg(state.rows);
+
+  return state.rows.filter(r => {
+    const ts = new Date(r.ts).getTime();
+    if (minTs && ts < minTs) return false;
+    if (state.device !== 'all' && (r.device || 'unknown') !== state.device) return false;
+    if (state.uidFilter !== 'all' && r.uid !== state.uidFilter) return false;
+
+    const botScore = r.bot != null ? r.bot : (uidsMap[r.uid]?.bot || 0);
+
+    if (state.status !== 'all') {
+      if (state.status === 'captcha_done' && r.event !== 'captcha_done') return false;
+      if (state.status === 'hardcaptcha_ok' && r.event !== 'hardcaptcha_ok') return false;
+      if (state.status === 'error_shown' && r.event !== 'error_shown') return false;
+      if (state.status === 'human' && botScore >= 30) return false;
+      if (state.status === 'suspicious' && (botScore < 30 || botScore >= 60)) return false;
+      if (state.status === 'bot' && botScore < 60) return false;
+    }
+
+    for (const tok of tokens) {
+      const neg = tok.startsWith('-') && tok.length > 1;
+      const t = neg ? tok.slice(1) : tok;
+      const idx = t.indexOf(':');
+      let matched = false;
+
+      if (idx > 0) {
+        const key = t.slice(0, idx).toLowerCase();
+        const val = t.slice(idx+1).toLowerCase();
+        if (key === 'device') matched = (r.device || '').toLowerCase() === val;
+        else if (key === 'event') matched = (r.event || '').toLowerCase() === val;
+        else if (key === 'uid') matched = (r.uid || '').toLowerCase().startsWith(val);
+        else if (key === 'sid') matched = (r.sid || '').toLowerCase().startsWith(val);
+        else if (key === 'tz') matched = (r.tz || '').toLowerCase().includes(val);
+        else if (key === 'ref') matched = (r.ref || '').toLowerCase().includes(val);
+        else if (key === 'os') matched = (inferMeta(r).os || '').toLowerCase().includes(val);
+        else if (key === 'webview') matched = (inferMeta(r).webview || '').toLowerCase().includes(val);
+        else if (key === 'bot') {
+          const m = val.match(/^(>=|<=|>|<)?(\d+)$/);
+          if (m) {
+            const op = m[1] || '>=';
+            const n = parseInt(m[2], 10);
+            matched = op === '>' ? botScore > n : op === '<' ? botScore < n :
+                      op === '>=' ? botScore >= n : botScore <= n;
+          }
+        } else if (key === 'dur') {
+          const m = val.match(/^(>=|<=|>|<)?(\d+)$/);
+          if (m) {
+            const op = m[1] || '>=';
+            const n = parseInt(m[2], 10);
+            const d = r.duration || 0;
+            matched = op === '>' ? d > n : op === '<' ? d < n :
+                      op === '>=' ? d >= n : d <= n;
+          }
+        } else {
+          const hay = JSON.stringify(r).toLowerCase();
+          matched = hay.includes(t.toLowerCase());
+        }
+      } else {
+        const hay = [
+          r.ts, r.uid, r.sid, r.event, r.target, r.device,
+          r.screen, r.tz, r.ua, r.ref, r.url, r.botLabel
+        ].join(' ').toLowerCase();
+        matched = hay.includes(t.toLowerCase());
+      }
+      if (neg ? matched : !matched) return false;
+    }
+    return true;
+  });
+}
+
+/* ====== ИНФЕРЕНС ОС / МОДЕЛИ ДЛЯ СТАРЫХ ЗАПИСЕЙ ====== */
+function inferMeta(r) {
+  const m = r.meta || {};
+  const os = m.os || detectOS(r.ua || '', m);
+  const webview = m.webview || detectWebview(r.ua || '');
+  const guess = m.modelGuess || guessDevice(r.ua || '', m, os, r.screen || m.screen, m.dpr);
+  return { os, webview, guess, meta: m };
+}
+
+/* ====== АГРЕГАЦИИ ====== */
+function buildSessions(rows) {
+  const map = new Map();
+  rows.forEach(r => {
+    const key = r.sid || ('nosid-' + r.ts);
+    if (!map.has(key)) {
+      const inf = inferMeta(r);
+      map.set(key, {
+        sid: key,
+        uid: r.uid || '',
+        visit: r.visit || 1,
+        device: r.device || 'unknown',
+        screen: r.screen || '',
+        tz: r.tz || '',
+        ua: r.ua || '',
+        ref: r.ref || '',
+        bot: r.bot || 0,
+        botLabel: r.botLabel || 'human',
+        botReasons: r.botReasons || [],
+        meta: r.meta || null,
+        os: inf.os,
+        webview: inf.webview,
+        guess: inf.guess,
+        events: [],
+        firstTs: Infinity,
+        lastTs: -Infinity,
+        maxDuration: 0
+      });
+    }
+    const s = map.get(key);
+    s.events.push(r);
+    if (!s.uid && r.uid) s.uid = r.uid;
+    if (r.meta && !s.meta) {
+      s.meta = r.meta;
+      const inf = inferMeta(r);
+      s.os = inf.os; s.webview = inf.webview; s.guess = inf.guess;
+    }
+    if (r.bot > s.bot) {
+      s.bot = r.bot;
+      s.botLabel = r.botLabel || s.botLabel;
+      s.botReasons = r.botReasons || s.botReasons;
+    }
+    const t = new Date(r.ts).getTime() || 0;
+    if (t < s.firstTs) s.firstTs = t;
+    if (t > s.lastTs) s.lastTs = t;
+    if ((r.duration || 0) > s.maxDuration) s.maxDuration = r.duration || 0;
+  });
+  const list = Array.from(map.values());
+  list.forEach(s => s.events.sort((a,b) => (new Date(a.ts)-new Date(b.ts)) || ((a.duration||0)-(b.duration||0))));
+  list.sort((a,b) => b.lastTs - a.lastTs);
+  return list;
+}
+
+function buildUidAgg(rows) {
+  const map = {};
+  rows.forEach(r => {
+    const u = r.uid || 'unknown';
+    if (!map[u]) {
+      const inf = inferMeta(r);
+      map[u] = {
+        uid: u, visits: new Set(), sessions: new Set(), bot: 0, meta: null,
+        events: 0, firstTs: Infinity, lastTs: -Infinity,
+        os: inf.os, webview: inf.webview, guess: inf.guess
+      };
+    }
+    const a = map[u];
+    a.visits.add(r.visit || 1);
+    a.sessions.add(r.sid);
+    a.events++;
+    if (r.bot > a.bot) a.bot = r.bot;
+    if (r.meta && !a.meta) {
+      a.meta = r.meta;
+      const inf = inferMeta(r);
+      a.os = inf.os; a.webview = inf.webview; a.guess = inf.guess;
+    }
+    const t = new Date(r.ts).getTime() || 0;
+    if (t < a.firstTs) a.firstTs = t;
+    if (t > a.lastTs) a.lastTs = t;
+  });
+  return map;
+}
+
+/* ====== ИКОНКИ ====== */
+function svgTelegram() {
+  return `<svg class="ico" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path d="M17.6 7.3L6.9 11.5c-.7.3-.7.8-.1 1l2.8.9 1.1 3.4c.1.4.4.5.8.3l1.6-1.1 3.1 2.3c.6.3 1 .1 1.1-.5l1.9-8.9c.2-.8-.3-1.2-.8-1z" fill="#fff"/></svg>`;
+}
+function svgAndroid() {
+  return `<svg class="ico" viewBox="0 0 24 24"><path fill="#3DDC84" d="M6 10h12v7a2 2 0 0 1-2 2h-1v2h-2v-2h-2v2H9v-2H8a2 2 0 0 1-2-2v-7zm-2 0a1 1 0 0 1 1 1v5a1 1 0 0 1-2 0v-5a1 1 0 0 1 1-1zm16 0a1 1 0 0 1 1 1v5a1 1 0 0 1-2 0v-5a1 1 0 0 1 1-1zM7.5 9a4.5 4.5 0 0 1 9 0h-9zm2-4.2l-.8-1.3.8-.5.8 1.4a5 5 0 0 1 1.4 0l.8-1.4.8.5-.8 1.3a4.6 4.6 0 0 1 1.8 1.9H7.7a4.6 4.6 0 0 1 1.8-1.9zM9.5 7a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2zm5 0a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2z"/></svg>`;
+}
+function svgApple() {
+  return `<svg class="ico" viewBox="0 0 24 24"><path fill="#e2e8f0" d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.8-2.7-.8-1.4 0-2.7.8-3.4 2-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1-.1 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.1 0-2.2-.9-2.2-3.1zM14.5 6.4c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"/></svg>`;
+}
+function svgWindows() {
+  return `<svg class="ico" viewBox="0 0 24 24"><path fill="#00A4EF" d="M3 5.5l8-1.1v7.1H3V5.5zm9-1.3l9-1.2v8.5h-9V4.2zM3 12.5h8v7.1l-8-1.1v-6zm9 0h9v8.5l-9-1.2v-7.3z"/></svg>`;
+}
+function svgLinux() {
+  return `<svg class="ico" viewBox="0 0 24 24"><path fill="#FCC624" d="M12 3c-2.2 0-3.8 1.7-3.8 3.9 0 1.5.4 2.3-.4 3.8-1 1.8-2.3 3.3-2.3 5.3 0 2.3 2.2 4 5.5 4 1.2 0 2.1.3 3 .3s1.8-.3 3-.3c3.3 0 5.5-1.7 5.5-4 0-2-1.3-3.5-2.3-5.3-.8-1.5-.4-2.3-.4-3.8C15.8 4.7 14.2 3 12 3z"/></svg>`;
+}
+function osIconHtml(os) {
+  if (os === 'android') return svgAndroid();
+  if (os === 'ios' || os === 'ipados' || os === 'macos') return svgApple();
+  if (os === 'windows') return svgWindows();
+  if (os === 'linux' || os === 'chromeos') return svgLinux();
+  return '';
+}
+function osLabel(os) {
+  return ({
+    android: 'Android', ios: 'iPhone', ipados: 'iPad', macos: 'Mac',
+    windows: 'Windows', linux: 'Linux', chromeos: 'ChromeOS'
+  })[os] || os || 'OS';
+}
+
+/* ====== ОТРИСОВКА ====== */
+function render() {
+  const filtered = getFilteredRows();
+  const area = document.getElementById('contentArea');
+
+  if (state.tab === 'overview') renderOverview(filtered, area);
+  else if (state.tab === 'sessions') renderSessionsTab(filtered, area);
+  else if (state.tab === 'events') renderEventsTab(filtered, area);
+  else if (state.tab === 'devices') renderDevicesTab(filtered, area);
+  else if (state.tab === 'anomalies') renderAnomaliesTab(filtered, area);
+}
+
+function renderOverview(rows, area) {
+  const sessions = buildSessions(rows);
+  const uids = new Set(rows.map(r => r.uid).filter(Boolean));
+  const mob = rows.filter(r => r.device === 'mobile').length;
+  const pc  = rows.filter(r => r.device === 'desktop').length;
+  const totalDev = mob + pc || 1;
+  const mobPct = Math.round(mob / totalDev * 100);
+  const pcPct  = 100 - mobPct;
+
+  const durations = sessions.map(s => s.maxDuration || 0).filter(Boolean);
+  const avgDur = durations.length ? Math.round(durations.reduce((a,b)=>a+b,0)/durations.length) : 0;
+  const maxDur = durations.length ? Math.max(...durations) : 0;
+
+  const bots = sessions.filter(s => s.bot >= 60).length;
+  const susp = sessions.filter(s => s.bot >= 30 && s.bot < 60).length;
+  const humans = sessions.filter(s => s.bot < 30).length;
+
+  const tgCount = sessions.filter(s => s.webview === 'Telegram').length;
+
+  const fEnter = sessions.filter(s => s.events.some(e => e.event === 'enter')).length;
+  const fCapClick = sessions.filter(s => s.events.some(e => e.event === 'captcha_click')).length;
+  const fCapDone = sessions.filter(s => s.events.some(e => e.event === 'captcha_done')).length;
+  const fRetry = sessions.filter(s => s.events.some(e => e.event === 'retry_click')).length;
+  const fHardOk = sessions.filter(s => s.events.some(e => e.event === 'hardcaptcha_ok')).length;
+  const f504 = sessions.filter(s => s.events.some(e => e.event === 'error_shown')).length;
+  const fExit = sessions.filter(s => s.events.some(e => e.event === 'exit')).length;
+
+  const funnelSteps = [
+    ['Зашли на сайт', fEnter],
+    ['Клик по капче', fCapClick],
+    ['Капча пройдена', fCapDone],
+    ['Нажали «Повторить»', fRetry],
+    ['Сложная капча ОК', fHardOk],
+    ['Увидели 504', f504],
+    ['Ушли (exit)', fExit]
+  ];
+  const fMax = fEnter || 1;
+
+  const hours = new Array(24).fill(0);
+  rows.forEach(r => {
+    const d = new Date(r.ts);
+    if (!isNaN(d)) hours[d.getHours()]++;
+  });
+  const maxH = Math.max(...hours, 1);
+
+  const refCount = {};
+  rows.forEach(r => {
+    const ref = shortRef(r.ref);
+    refCount[ref] = (refCount[ref] || 0) + 1;
+  });
+  const topRefs = Object.entries(refCount).sort((a,b) => b[1]-a[1]).slice(0, 8);
+
+  const rl = window._rateLimit;
+  const rlText = rl ? `${rl.remaining} / ${rl.limit}` : '—';
+
+  area.innerHTML = `
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Сессии / События</div>
+        <div class="kpi-val">${sessions.length} <span class="muted" style="font-size:14px;font-weight:500">/ ${rows.length}</span></div>
+        <div class="kpi-sub">люди: ${humans} · подозр.: ${susp} · боты: ${bots}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Уникальные UID</div>
+        <div class="kpi-val">${uids.size}</div>
+        <div class="kpi-sub">Telegram WebView: <b>${tgCount}</b> сессий</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Mobile / Desktop</div>
+        <div class="kpi-val" style="color:#38bdf8">${mobPct}% <span class="muted" style="font-size:13px;font-weight:400">/ ${pcPct}%</span></div>
+        <div class="bar"><div class="bar-mob" style="width:${mobPct}%"></div><div class="bar-pc" style="width:${pcPct}%"></div></div>
+        <div class="kpi-sub">mobile: ${mob} · desktop: ${pc}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Длительность сессии</div>
+        <div class="kpi-val">${fmtDur(avgDur)}</div>
+        <div class="kpi-sub">средняя · макс: ${fmtDur(maxDur)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">GitHub API Rate Limit</div>
+        <div class="kpi-val" style="font-size:17px">${esc(rlText)}</div>
+        <div class="kpi-sub">осталось запросов</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Обслуживание</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+          <button class="adm-btn" id="checkTokenBtn">Проверить токен</button>
+          <button class="adm-btn danger" id="cleanupBtn">Очистить старые</button>
+        </div>
+        <div class="kpi-sub" id="tokenStatus">—</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Воронка прохождения</h3>
+        ${funnelSteps.map(([lbl, val]) => {
+          const pct = Math.round(val / fMax * 100);
+          return `
+            <div class="funnel-row">
+              <div class="funnel-lbl">${esc(lbl)}</div>
+              <div class="funnel-track"><div class="funnel-fill" style="width:${pct}%"></div></div>
+              <div class="funnel-val">${val} (${pct}%)</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="panel">
+        <h3>Активность по часам</h3>
+        <div class="hours-chart">
+          ${hours.map((v, h) => `
+            <div class="hour-col" title="${h}:00 — ${v}">
+              <div class="hour-bar" style="height:${Math.round(v/maxH*100)}%"></div>
+              ${h % 3 === 0 ? `<span class="hour-lbl">${h}</span>` : '<span class="hour-lbl">&nbsp;</span>'}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Топ Referrer</h3>
+        <div class="ref-list">
+          ${topRefs.length ? topRefs.map(([ref, cnt]) => `
+            <div class="ref-item"><span class="mono">${esc(ref)}</span><b>${cnt}</b></div>
+          `).join('') : '<div class="muted">нет данных</div>'}
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Оценка ботов</h3>
+        <div class="funnel-row"><div class="funnel-lbl">Человек (&lt;30)</div>
+          <div class="funnel-track"><div class="funnel-fill" style="width:${Math.round(humans/(sessions.length||1)*100)}%;background:#22c55e"></div></div>
+          <div class="funnel-val">${humans}</div></div>
+        <div class="funnel-row"><div class="funnel-lbl">Подозрит. (30–59)</div>
+          <div class="funnel-track"><div class="funnel-fill" style="width:${Math.round(susp/(sessions.length||1)*100)}%;background:#f59e0b"></div></div>
+          <div class="funnel-val">${susp}</div></div>
+        <div class="funnel-row"><div class="funnel-lbl">Бот (60+)</div>
+          <div class="funnel-track"><div class="funnel-fill" style="width:${Math.round(bots/(sessions.length||1)*100)}%;background:#a855f7"></div></div>
+          <div class="funnel-val">${bots}</div></div>
+      </div>
+    </div>
+  `;
+
+  const ctBtn = document.getElementById('checkTokenBtn');
+  if (ctBtn) ctBtn.addEventListener('click', async () => {
+    const el = document.getElementById('tokenStatus');
+    el.textContent = 'проверка...';
+    try {
+      const r = await fetchWithTimeout(
+        `https://api.github.com/repos/${CFG.owner}/${CFG.repo}`,
+        { headers: authHeaders() }, 4000
+      );
+      el.textContent = r.ok ? 'токен работает ✓' : 'ошибка ' + r.status;
+    } catch(e){ el.textContent = 'ошибка сети'; }
+  });
+
+  const clBtn = document.getElementById('cleanupBtn');
+  if (clBtn) clBtn.addEventListener('click', handleCleanup);
+}
+
+/* ====== СЕССИИ ====== */
+function renderSessionsTab(rows, area) {
+  const sessions = buildSessions(rows);
+  if (!sessions.length) {
+    area.innerHTML = '<div class="empty">Сессий по текущему фильтру нет</div>';
+    return;
+  }
+
+  const minT = Math.min(...sessions.map(s => s.firstTs));
+  const maxT = Math.max(...sessions.map(s => s.lastTs), minT + 1000);
+  const span = maxT - minT;
+
+  const ganttHtml = `
+    <div class="gantt">
+      <div class="muted" style="font-size:11px;margin-bottom:6px">Таймлайн сессий (${sessions.length})</div>
+      <div class="gantt-inner">
+        ${sessions.map(s => {
+          const left = ((s.firstTs - minT) / span * 100).toFixed(2);
+          const width = Math.max(0.6, ((s.lastTs - s.firstTs) / span * 100)).toFixed(2);
+          const cls = s.bot >= 60 ? 'bot' : (s.device === 'mobile' ? 'mobile' : 'desktop');
+          return `<div class="gantt-row" title="${esc(s.uid.slice(0,8))} · ${esc(s.device)}">
+            <div class="gantt-bar ${cls}" style="left:${left}%;width:${width}%"
+                 data-sid="${esc(s.sid)}"></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="gantt-axis">
+        <span>${fmtTime(new Date(minT))}</span>
+        <span>${fmtTime(new Date(maxT))}</span>
+      </div>
+    </div>
+  `;
+
+  const cardsHtml = sessions.map(s => {
+    const collapsed = state.collapsedSessions.has(s.sid);
+    const passed1 = s.events.some(e => e.event === 'captcha_done');
+    const passedHard = s.events.some(e => e.event === 'hardcaptcha_ok');
+    const saw504 = s.events.some(e => e.event === 'error_shown');
+    const retried = s.events.some(e => e.event === 'retry_click');
+    const devCls = s.device === 'mobile' ? 'mob' : 'pc';
+    const dur = s.maxDuration || (s.lastTs > s.firstTs ? s.lastTs - s.firstTs : 0);
+
+    let statusCls = '';
+    if (s.bot >= 60) statusCls = 'status-bot';
+    else if (saw504) statusCls = 'status-ok';
+    else if (retried) statusCls = 'status-retry';
+    else if (!passed1) statusCls = 'status-err';
+
+    const note = getUidNote(s.uid);
+    const isNew = s.events.some(e => state.newKeys.has(rowKey(e)));
+    const selected = state.selectedSessions.has(s.sid);
+    const guessOpen = state.openGuess.has(s.sid);
+
+    const isTg = s.webview === 'Telegram';
+    const osBadge = s.os && s.os !== 'unknown'
+      ? `<span class="badge os">${osIconHtml(s.os)} ${esc(osLabel(s.os))}</span>` : '';
+    const tgBadge = isTg
+      ? `<span class="badge tg" title="Открыто внутри Telegram">${svgTelegram()} Telegram</span>`
+      : (s.webview ? `<span class="badge blue">${esc(s.webview)}</span>` : '');
+
+    const steps = s.events.map((e, idx) => {
+      const prev = idx > 0 ? s.events[idx-1] : null;
+      const dt = prev ? Math.max(0, (new Date(e.ts) - new Date(prev.ts))) : 0;
+      return `
+        <span class="step ${escAttr(e.event)}" title="${fmtTime(e.ts)} (+${dt}мс от пред.)">
+          ${esc(e.event)}${e.target ? ': ' + esc(e.target) : ''}
+          <span class="muted" style="font-size:10px">${e.duration != null ? e.duration + 'мс' : ''}</span>
+        </span>
+      `;
+    }).join('<span class="step-arrow">→</span>');
+
+    const m = s.meta || {};
+    const metaLine = [
+      m.ip ? `IP: <b>${esc(m.ip)}</b>` : '',
+      m.geo ? `Гео: <b>${esc(m.geo)}</b>` : '',
+      m.isp ? `ISP: <b>${esc(m.isp)}</b>` : '',
+      m.hints && m.hints.model ? `Модель: <b>${esc(m.hints.model)}</b>` : '',
+      m.gpu ? `GPU: <b>${esc(m.gpu)}</b>` : '',
+      m.fp ? `FP: <b class="mono">${esc(m.fp)}</b>` : '',
+      isTg ? `WebView: <b>Telegram</b>` : (m.webview ? `WebView: <b>${esc(m.webview)}</b>` : '')
+    ].filter(Boolean).join(' · ');
+
+    return `
+      <div class="sess ${statusCls} ${collapsed ? 'collapsed' : ''} ${isNew ? 'new-flash' : ''}" data-sid="${esc(s.sid)}">
+        <div class="sess-top">
+          <div class="sess-id">
+            <input type="checkbox" class="sess-check" data-sid="${esc(s.sid)}" ${selected ? 'checked' : ''}>
+            <button class="adm-btn sess-toggle" style="padding:3px 7px">${collapsed ? '▸' : '▾'}</button>
+            ${tgBadge}
+            ${osBadge}
+            <span class="badge ${devCls}">${esc(s.device)}</span>
+            <span class="mono">UID ${esc((s.uid||'').slice(0,8))}</span>
+            ${note.alias ? `<span class="badge blue">${esc(note.alias)}</span>` : ''}
+            <span class="muted">·</span>
+            <span class="mono muted">SID ${esc((s.sid||'').slice(0,8))}</span>
+            <span class="badge ${s.bot >= 60 ? 'bot' : s.bot >= 30 ? 'susp' : 'human'}">${esc(s.botLabel)} ${s.bot}%</span>
+            ${passed1 ? '<span class="badge ok">капча 1</span>' : ''}
+            ${passedHard ? '<span class="badge ok">сложная ОК</span>' : ''}
+            ${saw504 ? '<span class="badge err">504</span>' : ''}
+          </div>
+          <div class="muted" style="font-size:12px">
+            ${fmtTime(new Date(s.firstTs))} · <b style="color:var(--adm-txt)">${fmtDur(dur)}</b>
+          </div>
+        </div>
+
+        <div class="sess-body">
+          <div class="sess-meta">
+            <span>Визит: <b>#${s.visit || 1}</b></span>
+            <span>Экран: <b>${esc(s.screen || '—')}</b></span>
+            <span>Пояс: <b>${esc(s.tz || '—')}</b></span>
+            <span>Событий: <b>${s.events.length}</b></span>
+            <span>Referrer: <b>${esc(shortRef(s.ref))}</b></span>
+          </div>
+          ${metaLine ? `<div class="sess-meta" style="font-size:11.5px">${metaLine}</div>` : ''}
+          ${s.botReasons && s.botReasons.length ? `
+            <div class="sess-meta" style="color:#f59e0b;font-size:11.5px">
+              Причины: ${s.botReasons.map(r => `<span class="badge susp">${esc(r)}</span>`).join(' ')}
+            </div>` : ''}
+          <div class="timeline">${steps}</div>
+          <div class="sess-ua">${esc(s.ua || '')}</div>
+          <div class="sess-tools">
+            <button class="adm-btn sess-guess" data-sid="${esc(s.sid)}">Возможное устройство</button>
+            <button class="adm-btn sess-replay" data-sid="${esc(s.sid)}">Replay</button>
+            <button class="adm-btn sess-diff" data-sid="${esc(s.sid)}">Diff</button>
+            <button class="adm-btn sess-filter-sid" data-sid="${esc(s.sid)}">Только эта сессия</button>
+            <button class="adm-btn sess-copy-uid" data-uid="${esc(s.uid)}">Копировать UID</button>
+            <button class="adm-btn sess-copy-sid" data-sid="${esc(s.sid)}">Копировать SID</button>
+          </div>
+          <div class="device-guess ${guessOpen ? 'show' : ''}" data-guess="${esc(s.sid)}">
+            <div>Предположительно: <b>${esc(s.guess?.model || '—')}</b></div>
+            <div class="muted" style="margin-top:4px">${esc(s.guess?.reason || '')}</div>
+            <div class="muted" style="margin-top:4px">
+              ОС: <b>${esc(osLabel(s.os))}</b>${s.webview ? ` · Оболочка: <b>${esc(s.webview)}</b>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  area.innerHTML = `${ganttHtml}<div class="sessions">${cardsHtml}</div>`;
+
+  area.querySelectorAll('.sess-toggle').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const card = e.target.closest('.sess');
+      const sidVal = card.dataset.sid;
+      if (state.collapsedSessions.has(sidVal)) state.collapsedSessions.delete(sidVal);
+      else state.collapsedSessions.add(sidVal);
+      render();
+    });
+  });
+  area.querySelectorAll('.sess-check').forEach(chk => {
+    chk.addEventListener('change', e => {
+      const sidVal = e.target.dataset.sid;
+      if (e.target.checked) state.selectedSessions.add(sidVal);
+      else state.selectedSessions.delete(sidVal);
+    });
+  });
+  area.querySelectorAll('.sess-guess').forEach(b => {
+    b.addEventListener('click', () => {
+      const sidVal = b.dataset.sid;
+      if (state.openGuess.has(sidVal)) state.openGuess.delete(sidVal);
+      else state.openGuess.add(sidVal);
+      render();
+    });
+  });
+  area.querySelectorAll('.sess-replay').forEach(b => {
+    b.addEventListener('click', () => openReplay(b.dataset.sid));
+  });
+  area.querySelectorAll('.sess-diff').forEach(b => {
+    b.addEventListener('click', () => {
+      const other = Array.from(state.selectedSessions).find(x => x !== b.dataset.sid) || Array.from(state.selectedSessions)[0];
+      if (!other || other === b.dataset.sid) {
+        alert('Отметь чекбоксом ещё одну сессию для сравнения');
+        return;
+      }
+      openDiff(b.dataset.sid, other);
+    });
+  });
+  area.querySelectorAll('.sess-filter-sid').forEach(b => {
+    b.addEventListener('click', () => {
+      state.search = 'sid:' + b.dataset.sid.slice(0,8);
+      searchInput.value = state.search;
+      render();
+    });
+  });
+  area.querySelectorAll('.sess-copy-uid').forEach(b => {
+    b.addEventListener('click', () => navigator.clipboard?.writeText(b.dataset.uid));
+  });
+  area.querySelectorAll('.sess-copy-sid').forEach(b => {
+    b.addEventListener('click', () => navigator.clipboard?.writeText(b.dataset.sid));
+  });
+  area.querySelectorAll('.gantt-bar').forEach(b => {
+    b.addEventListener('click', () => openReplay(b.dataset.sid));
+  });
+}
+
+/* ====== СОБЫТИЯ ====== */
+function renderEventsTab(rows, area) {
+  if (!rows.length) {
+    area.innerHTML = '<div class="empty">Событий по текущему фильтру нет</div>';
+    return;
+  }
+  const { col, dir } = state.viewTableSort;
+  const sorted = rows.slice().sort((a, b) => {
+    let va = a[col], vb = b[col];
+    if (col === 'ts') { va = new Date(a.ts).getTime() || 0; vb = new Date(b.ts).getTime() || 0; }
+    if (col === 'duration' || col === 'bot') { va = Number(va)||0; vb = Number(vb)||0; }
+    if (va < vb) return -1 * dir;
+    if (va > vb) return 1 * dir;
+    return 0;
+  });
+
+  const body = sorted.map((r, idx) => {
+    const prev = idx > 0 ? sorted[idx-1] : null;
+    const dt = prev ? Math.max(0, (new Date(r.ts) - new Date(prev.ts))) : 0;
+    const devCls = r.device === 'mobile' ? 'mob' : 'pc';
+    const isNew = state.newKeys.has(rowKey(r));
+    const expanded = state.expandedRows.has(rowKey(r));
+    const b = r.bot != null ? r.bot : 0;
+    const inf = inferMeta(r);
+    const osIco = osIconHtml(inf.os);
+    const tgIco = inf.webview === 'Telegram' ? svgTelegram() : '';
+
+    const mainRow = `
+      <tr class="${isNew ? 'row-new' : ''}" data-key="${esc(rowKey(r))}">
+        <td class="mono" style="white-space:nowrap">${fmtTime(r.ts)}</td>
+        <td class="mono">${dt}мс</td>
+        <td class="mono">${esc((r.uid||'').slice(0,8))}</td>
+        <td class="mono">${esc((r.sid||'').slice(0,8))}</td>
+        <td><span class="badge ${eventBadgeClass(r.event)}">${esc(r.event||'')}</span></td>
+        <td>${esc(r.target||'')}</td>
+        <td class="mono">${r.duration != null ? r.duration : ''}</td>
+        <td><span class="badge ${devCls}">${tgIco} ${osIco} ${esc(r.device||'')}</span></td>
+        <td><span class="badge ${b>=60?'bot':b>=30?'susp':'human'}">${b}%</span></td>
+        <td>${esc(r.screen||'')}</td>
+        <td>${esc(r.tz||'')}</td>
+        <td class="ua-col">${esc(r.ua||'')}</td>
+      </tr>
+    `;
+    if (!expanded) return mainRow;
+
+    const m = r.meta || {};
+    const bv = r.behavior || {};
+    const detail = `
+      <tr class="expand-row"><td colspan="12">
+        <div class="kv-grid">
+          <div class="kv"><span>ОС / Оболочка</span><span>${esc(osLabel(inf.os))} ${inf.webview ? '· ' + esc(inf.webview) : ''}</span></div>
+          <div class="kv"><span>Возможное устройство</span><span><b>${esc(inf.guess?.model||'—')}</b> — ${esc(inf.guess?.reason||'')}</span></div>
+          <div class="kv"><span>Referrer</span><span>${esc(r.ref||'—')}</span></div>
+          <div class="kv"><span>URL</span><span>${esc(r.url||'—')}</span></div>
+          <div class="kv"><span>Визит</span><span>#${r.visit||1}</span></div>
+          <div class="kv"><span>Причины бота</span><span>${(r.botReasons||[]).join('; ')||'—'}</span></div>
+          <div class="kv"><span>Движения / дистанция</span><span>${bv.moves??'—'} / ${bv.dist??'—'}px</span></div>
+          <div class="kv"><span>Первый клик</span><span>${bv.toClickMs??'—'}мс</span></div>
+          <div class="kv"><span>DevTools / ctx / copy</span><span>${bv.devtools??0} / ${bv.ctxmenu??0} / ${bv.copies??0}</span></div>
+          <div class="kv"><span>В фоне / без фокуса</span><span>${bv.hiddenMs??0}мс / ${bv.focusLostMs??0}мс</span></div>
+          <div class="kv"><span>IP / Гео</span><span>${esc(m.ip||'—')} ${esc(m.geo||'')}</span></div>
+          <div class="kv"><span>ISP</span><span>${esc(m.isp||'—')}</span></div>
+          <div class="kv"><span>GPU</span><span>${esc(m.gpu||'—')}</span></div>
+          <div class="kv"><span>FP / Canvas</span><span>${esc(m.fp||'—')} / ${esc(m.canvasHash||'—')}</span></div>
+          <div class="kv"><span>Ядра / Память / Тач</span><span>${m.cores??'—'} / ${m.mem??'—'} / ${m.touch??'—'}</span></div>
+          <div class="kv"><span>DPR / Ориентация</span><span>${m.dpr??'—'} / ${esc(m.orient||'—')}</span></div>
+          <div class="kv"><span>Языки</span><span>${esc(m.langs||'—')}</span></div>
+        </div>
+      </td></tr>
+    `;
+    return mainRow + detail;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="ts">Время</th>
+            <th>Δt</th>
+            <th data-sort="uid">UID</th>
+            <th data-sort="sid">Сессия</th>
+            <th data-sort="event">Событие</th>
+            <th data-sort="target">Цель</th>
+            <th data-sort="duration">Длит.</th>
+            <th data-sort="device">Устройство</th>
+            <th data-sort="bot">Бот</th>
+            <th data-sort="screen">Экран</th>
+            <th data-sort="tz">Пояс</th>
+            <th data-sort="ua">User-Agent</th>
+          </tr>
+        </thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+  `;
+
+  area.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (state.viewTableSort.col === col) state.viewTableSort.dir *= -1;
+      else { state.viewTableSort.col = col; state.viewTableSort.dir = -1; }
+      render();
+    });
+  });
+  area.querySelectorAll('tbody tr:not(.expand-row)').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const key = tr.dataset.key;
+      if (state.expandedRows.has(key)) state.expandedRows.delete(key);
+      else state.expandedRows.add(key);
+      render();
+    });
+  });
+}
+
+/* ====== УСТРОЙСТВА ====== */
+function renderDevicesTab(rows, area) {
+  const agg = buildUidAgg(rows);
+  const list = Object.values(agg).sort((a,b) => b.lastTs - a.lastTs);
+  if (!list.length) {
+    area.innerHTML = '<div class="empty">Устройств нет</div>';
+    return;
+  }
+
+  area.innerHTML = `<div class="sessions">${list.map(a => {
+    const note = getUidNote(a.uid);
+    const m = a.meta || {};
+    const sessionsForUid = Array.from(a.sessions);
+    const tzMismatch = m.tzMismatch;
+    const isTg = a.webview === 'Telegram';
+    const osIco = osIconHtml(a.os);
+    const tgIco = isTg ? svgTelegram() : '';
+
+    return `
+      <div class="sess">
+        <div class="sess-top">
+          <div class="sess-id">
+            ${tgIco ? `<span class="badge tg">${tgIco} Telegram</span>` : ''}
+            <span class="badge os">${osIco} ${esc(osLabel(a.os))}</span>
+            <span class="mono">UID ${esc(a.uid.slice(0,8))}</span>
+            ${note.alias ? `<span class="badge blue">${esc(note.alias)}</span>` : ''}
+            <span class="badge ${a.bot>=60?'bot':a.bot>=30?'susp':'human'}">${a.bot}%</span>
+            ${tzMismatch ? '<span class="badge err">TZ mismatch</span>' : ''}
+          </div>
+          <div class="muted" style="font-size:12px">
+            визитов: <b>${a.visits.size}</b> · сессий: <b>${sessionsForUid.length}</b> · событий: <b>${a.events}</b>
+          </div>
+        </div>
+        <div class="sess-meta">
+          <span>Первый: <b>${fmtTime(new Date(a.firstTs))}</b></span>
+          <span>Последний: <b>${fmtTime(new Date(a.lastTs))}</b></span>
+          ${m.ip ? `<span>IP: <b>${esc(m.ip)}</b></span>` : ''}
+          ${m.geo ? `<span>Гео: <b>${esc(m.geo)}</b></span>` : ''}
+          ${m.isp ? `<span>ISP: <b>${esc(m.isp)}</b></span>` : ''}
+        </div>
+        <div class="sess-meta" style="font-size:11.5px">
+          <span>Возможное устройство: <b>${esc(a.guess?.model||'—')}</b></span>
+          <span class="muted">(${esc(a.guess?.reason||'')})</span>
+        </div>
+        <div class="sess-tools">
+          <input class="f-search" style="padding:6px 9px;font-size:12px;max-width:200px"
+                 placeholder="Псевдоним (напр. Телефон Васи)"
+                 value="${esc(note.alias||'')}" data-alias="${esc(a.uid)}">
+          <input class="f-search" style="padding:6px 9px;font-size:12px;max-width:260px"
+                 placeholder="Заметка..."
+                 value="${esc(note.note||'')}" data-note="${esc(a.uid)}">
+          <button class="adm-btn" data-filter-uid="${esc(a.uid)}">Показать сессии</button>
+        </div>
+      </div>
+    `;
+  }).join('')}</div>`;
+
+  area.querySelectorAll('input[data-alias]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const u = inp.dataset.alias;
+      const n = getUidNote(u);
+      n.alias = inp.value.trim();
+      state.notes[u] = n;
+      saveNotes();
+      render();
+    });
+  });
+  area.querySelectorAll('input[data-note]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const u = inp.dataset.note;
+      const n = getUidNote(u);
+      n.note = inp.value.trim();
+      state.notes[u] = n;
+      saveNotes();
+    });
+  });
+  area.querySelectorAll('button[data-filter-uid]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.uidFilter = b.dataset.filterUid;
+      uidSelect.value = state.uidFilter;
+      state.tab = 'sessions';
+      document.querySelectorAll('#admTabs button').forEach(x => x.classList.toggle('active', x.dataset.tab === 'sessions'));
+      render();
+    });
+  });
+}
+
+/* ====== АНОМАЛИИ ====== */
+function renderAnomaliesTab(rows, area) {
+  const sessions = buildSessions(rows).filter(s => s.bot >= 30 || (s.botReasons && s.botReasons.length));
+  if (!sessions.length) {
+    area.innerHTML = '<div class="empty">Подозрительных сессий не найдено</div>';
+    return;
+  }
+  area.innerHTML = `<div class="sessions">${sessions.map(s => `
+    <div class="sess ${s.bot >= 60 ? 'status-bot' : 'status-retry'}">
+      <div class="sess-top">
+        <div class="sess-id">
+          <span class="badge ${s.bot>=60?'bot':'susp'}">${esc(s.botLabel)} ${s.bot}%</span>
+          ${s.webview==='Telegram'?`<span class="badge tg">${svgTelegram()} Telegram</span>`:''}
+          <span class="badge os">${osIconHtml(s.os)} ${esc(osLabel(s.os))}</span>
+          <span class="mono">UID ${esc((s.uid||'').slice(0,8))}</span>
+          <span class="badge ${s.device==='mobile'?'mob':'pc'}">${esc(s.device)}</span>
+          <span class="mono muted">SID ${esc(s.sid.slice(0,8))}</span>
+        </div>
+        <div class="muted" style="font-size:12px">${fmtTime(new Date(s.firstTs))}</div>
+      </div>
+      <div class="sess-meta">
+        ${(s.botReasons||[]).map(r => `<span class="badge susp">${esc(r)}</span>`).join(' ')}
+      </div>
+      <div class="sess-ua">${esc(s.ua)}</div>
+      <div class="sess-tools">
+        <button class="adm-btn sess-replay" data-sid="${esc(s.sid)}">Replay</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
+
+  area.querySelectorAll('.sess-replay').forEach(b => {
+    b.addEventListener('click', () => openReplay(b.dataset.sid));
+  });
+}
+
+/* ====== REPLAY / DIFF ====== */
+function openReplay(sidVal) {
+  const evs = state.rows.filter(r => r.sid === sidVal)
+    .sort((a,b) => (new Date(a.ts)-new Date(b.ts)) || ((a.duration||0)-(b.duration||0)));
+  if (!evs.length) return;
+  document.getElementById('replayContent').innerHTML = `
+    <div class="muted" style="margin-bottom:10px">Сессия ${esc(sidVal.slice(0,8))} · ${evs.length} событий</div>
+    ${evs.map((e, i) => `
+      <div class="replay-step" data-i="${i}">
+        <span><span class="badge ${eventBadgeClass(e.event)}">${esc(e.event)}</span>
+          ${e.target ? ' · ' + esc(e.target) : ''}</span>
+        <span class="mono muted">${fmtTime(e.ts)} · ${e.duration||0}мс</span>
+      </div>
+    `).join('')}
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="adm-btn primary" id="replayStartBtn">▶ Проиграть</button>
+      <button class="adm-btn" id="replayResetBtn">Сброс</button>
+    </div>
+  `;
+  document.getElementById('replayModal').style.display = 'flex';
+
+  const steps = document.querySelectorAll('#replayContent .replay-step');
+  let timer = null;
+  document.getElementById('replayResetBtn').onclick = () => {
+    clearInterval(timer);
+    steps.forEach(s => s.classList.remove('active','done'));
+  };
+  document.getElementById('replayStartBtn').onclick = () => {
+    clearInterval(timer);
+    steps.forEach(s => s.classList.remove('active','done'));
+    let i = 0;
+    const tick = () => {
+      if (i >= steps.length) return;
+      steps.forEach((s, idx) => {
+        s.classList.toggle('active', idx === i);
+        if (idx < i) s.classList.add('done');
+      });
+      steps[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const cur = evs[i], next = evs[i+1];
+      const delay = next
+        ? Math.min(4000, Math.max(350, (new Date(next.ts) - new Date(cur.ts))))
+        : 1200;
+      i++;
+      if (i < steps.length) timer = setTimeout(tick, delay);
+    };
+    tick();
+  };
+}
+
+function openDiff(sidA, sidB) {
+  const a = state.rows.filter(r => r.sid === sidA);
+  const b = state.rows.filter(r => r.sid === sidB);
+  if (!a.length || !b.length) return;
+  const fa = a[0], fb = b[0];
+  const fields = [
+    ['device','Устройство'], ['screen','Экран'], ['tz','Таймзона'],
+    ['ua','User-Agent'], ['ref','Referrer'], ['bot','Оценка бота'],
+    ['duration','Длительность последнего']
+  ];
+  const lastA = a[a.length-1], lastB = b[b.length-1];
+  const rowsHtml = fields.map(([k, label]) => {
+    let va = fa[k], vb = fb[k];
+    if (k === 'duration') { va = lastA.duration; vb = lastB.duration; }
+    const same = String(va) === String(vb);
+    return `
+      <div class="kv" style="margin-bottom:6px">
+        <span style="color:var(--adm-dim);min-width:120px">${label}</span>
+        <span class="${same?'diff-same':'diff-diff'}">${esc(String(va ?? '—'))}</span>
+        <span class="muted">vs</span>
+        <span class="${same?'diff-same':'diff-diff'}">${esc(String(vb ?? '—'))}</span>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('diffContent').innerHTML = `
+    <div class="diff-grid">
+      <div class="diff-col">
+        <b>Сессия A</b> <span class="mono muted">${esc(sidA.slice(0,8))}</span><br>
+        <span class="muted">${esc((fa.uid||'').slice(0,8))} · ${fmtTime(fa.ts)}</span>
+      </div>
+      <div class="diff-col">
+        <b>Сессия B</b> <span class="mono muted">${esc(sidB.slice(0,8))}</span><br>
+        <span class="muted">${esc((fb.uid||'').slice(0,8))} · ${fmtTime(fb.ts)}</span>
+      </div>
+    </div>
+    <div style="margin-top:14px">${rowsHtml}</div>
+  `;
+  document.getElementById('diffModal').style.display = 'flex';
+}
+
+/* ====== ОЧИСТКА ====== */
+async function handleCleanup() {
+  const input = prompt('Сколько последних записей оставить? (например, 200)', '200');
+  if (!input) return;
+  const keep = parseInt(input, 10);
+  if (isNaN(keep) || keep < 10) { alert('Минимум 10 записей'); return; }
+  if (!confirm(`Оставить только последние ${keep} записей в logs.json?`)) return;
+
+  try {
+    await ensureBranch();
+    const headers = authHeaders();
+    let r = await fetchWithTimeout(`${apiUrl()}?ref=${encodeURIComponent(CFG.branch)}&t=${Date.now()}`, { headers });
+    if (!r.ok) throw new Error('GET ' + r.status);
+    const file = await r.json();
+    let arr = JSON.parse(b64decode(file.content)) || [];
+    if (arr.length <= keep) { alert('Уже меньше или равно ' + keep + ' записей'); return; }
+    arr = arr.slice(-keep);
+    const body = {
+      message: `cleanup logs: keep last ${keep}`,
+      content: b64encode(JSON.stringify(arr, null, 2)),
+      sha: file.sha,
+      branch: CFG.branch
+    };
+    r = await fetchWithTimeout(apiUrl(), {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error('PUT ' + r.status);
+    alert('Готово. Оставлено ' + arr.length + ' записей.');
+    loadLog();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+/* ====== COMMAND PALETTE ====== */
+const cmdPalette = document.getElementById('cmdPalette');
+const cmdInput = document.getElementById('cmdInput');
+const cmdList = document.getElementById('cmdList');
+
+const commands = [
+  { title: 'Обзор', action: () => switchTab('overview') },
+  { title: 'Сессии', action: () => switchTab('sessions') },
+  { title: 'События', action: () => switchTab('events') },
+  { title: 'Устройства', action: () => switchTab('devices') },
+  { title: 'Аномалии', action: () => switchTab('anomalies') },
+  { title: 'Обновить логи', action: () => loadLog() },
+  { title: 'Переключить тему', action: () => document.getElementById('themeBtn').click() },
+  { title: 'Открыть QR-генератор', action: () => document.getElementById('qrModal').style.display = 'flex' },
+  { title: 'Экспорт JSON', action: () => document.getElementById('exportJsonBtn').click() },
+  { title: 'Экспорт CSV', action: () => document.getElementById('exportCsvBtn').click() },
+  { title: 'Закрыть админку', action: () => document.getElementById('closeBtn').click() }
+];
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('#admTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  render();
+}
+
+function renderCmdList(filter = '') {
+  const q = filter.toLowerCase();
+  const items = commands.filter(c => c.title.toLowerCase().includes(q));
+  const uids = Array.from(new Set(state.rows.map(r => r.uid).filter(Boolean)))
+    .filter(u => u.toLowerCase().includes(q)).slice(0, 5);
+
+  cmdList.innerHTML = items.map((c, i) => `
+    <div class="cmd-item" data-cmd="${i}"><span>${esc(c.title)}</span><span class="muted">команда</span></div>
+  `).join('') + uids.map(u => `
+    <div class="cmd-item" data-uid="${esc(u)}">
+      <span>UID ${esc(u.slice(0,8))}</span><span class="muted">фильтр</span>
+    </div>
+  `).join('');
+
+  cmdList.querySelectorAll('.cmd-item').forEach(el => {
+    el.addEventListener('click', () => {
+      if (el.dataset.cmd != null) commands[+el.dataset.cmd].action();
+      else if (el.dataset.uid) {
+        state.uidFilter = el.dataset.uid;
+        uidSelect.value = state.uidFilter;
+        switchTab('sessions');
+      }
+      closeCmd();
+    });
+  });
+}
+
+function openCmd() {
+  cmdPalette.style.display = 'flex';
+  cmdInput.value = '';
+  renderCmdList('');
+  setTimeout(() => cmdInput.focus(), 30);
+}
+function closeCmd() { cmdPalette.style.display = 'none'; }
+
+cmdInput.addEventListener('input', () => renderCmdList(cmdInput.value));
+cmdInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCmd();
+  if (e.key === 'Enter') {
+    const first = cmdList.querySelector('.cmd-item');
+    if (first) first.click();
+  }
+});
+cmdPalette.addEventListener('click', e => { if (e.target === cmdPalette) closeCmd(); });
+
+document.addEventListener('keydown', e => {
+  if (adminEl.style.display !== 'flex') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    openCmd();
+  }
+  if (e.key === 'Escape') {
+    closeModal('replayModal'); closeModal('diffModal'); closeModal('qrModal'); closeCmd();
+  }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key.toLowerCase() === 'r') { loadLog(); fetchRateLimit(); }
+  if (e.key === '/') { e.preventDefault(); searchInput.focus(); }
+  if (['1','2','3','4','5'].includes(e.key)) {
+    const tabs = ['overview','sessions','events','devices','anomalies'];
+    switchTab(tabs[+e.key - 1]);
+  }
+});
+
+/* ====== ХЕЛПЕРЫ ====== */
+function eventBadgeClass(ev) {
+  if (ev === 'captcha_click') return 'blue';
+  if (ev === 'captcha_done') return 'ok';
+  if (ev === 'retry_click') return 'amber';
+  if (ev === 'hardcaptcha_ok') return 'ok';
+  if (ev === 'hardcaptcha_fail') return 'amber';
+  if (ev === 'error_shown') return 'err';
+  if (ev === 'exit') return 'purple';
+  return 'blue';
+}
 function fmtTime(v) {
   if (!v) return '';
   const d = new Date(v);
-  if (isNaN(d)) return v;
-  const p = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ` +
+  if (isNaN(d)) return String(v);
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ` +
          `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
+function fmtDur(ms) {
+  if (!ms || ms < 0) return '0 мс';
+  if (ms < 1000) return ms + ' мс';
+  const s = ms / 1000;
+  if (s < 60) return s.toFixed(1) + ' с';
+  const m = Math.floor(s / 60);
+  const rem = Math.round(s % 60);
+  return `${m} мин ${rem} с`;
+}
+function shortRef(ref) {
+  if (!ref) return 'прямой заход';
+  try {
+    const u = new URL(ref);
+    return u.hostname + (u.pathname !== '/' ? u.pathname : '') + (u.search || '');
+  } catch(e){ return ref; }
+}
 function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
 }
+function escAttr(s){ return String(s||'').replace(/[^a-z0-9_]/gi,''); }
 </script>
 </body>
 </html>
