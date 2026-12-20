@@ -1096,5 +1096,38 @@
     "tz": "Europe/Moscow",
     "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
     "ref": "https://igramolusa-crypto.github.io/sorry/"
+  },
+  {
+    "ts": "2026-12-20T17:46:29.625Z",
+    "uid": "149d84db-1980-4fd9-8152-4b77c5e67117",
+    "sid": "813ee394-1dee-4283-9f63-ad60e39f9335",
+    "visit": 3,
+    "event": "captcha_click",
+    "target": "",
+    "duration": 860,
+    "device": "desktop",
+    "screen": "1920x1080",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "ref": "",
+    "url": "file:///C:/Users/IGRAMOL/Downloads/deepseek_html_20261220_62d9da.html",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "behavior": {
+      "moves": 28,
+      "dist": 927,
+      "touchMoves": 0,
+      "firstMoveMs": 213,
+      "toClickMs": 859,
+      "trusted": true,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    }
   }
 ]
