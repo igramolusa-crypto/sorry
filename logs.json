@@ -2396,5 +2396,49 @@
         "reason": "iOS 12.5.8 · экран 375x667 @2x"
       }
     }
+  },
+  {
+    "ts": "2026-12-20T18:18:54.390Z",
+    "uid": "1a72c829-6f87-4a57-9ee6-911309a40d19",
+    "sid": "56424143-4187-40b0-905f-a7ec481f9787",
+    "visit": 8,
+    "event": "exit",
+    "target": "",
+    "duration": 165475,
+    "device": "desktop",
+    "screen": "1920x1080",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "ref": "https://igramolusa-crypto.github.io/sorry/",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": false,
+    "os": "windows",
+    "webview": "",
+    "behavior": {
+      "moves": 2381,
+      "dist": 47296,
+      "touchMoves": 0,
+      "firstMoveMs": 309,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 1972,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "os": "windows",
+      "webview": "",
+      "modelGuess": {
+        "model": "ПК / ноутбук (Windows 10/11)",
+        "reason": "Экран 1920x1080 @1x"
+      }
+    }
   }
 ]
