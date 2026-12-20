@@ -2621,5 +2621,50 @@
         "reason": "Экран 1280x800 @1x"
       }
     }
+  },
+  {
+    "ts": "2026-12-20T18:21:00.810Z",
+    "uid": "33593031-8251-4fb4-a8e5-b87d82d5050d",
+    "sid": "83a4cf3a-a9f9-488f-9a53-4cb6e1a5adfd",
+    "visit": 1,
+    "event": "retry_click",
+    "target": "",
+    "duration": 3809,
+    "device": "desktop",
+    "screen": "1280x800",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "ref": "",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": true,
+    "os": "linux",
+    "webview": "",
+    "behavior": {
+      "moves": 99,
+      "dist": 509,
+      "touchMoves": 0,
+      "firstMoveMs": 744,
+      "trusted": true,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "os": "linux",
+      "webview": "",
+      "modelGuess": {
+        "model": "ПК (Linux)",
+        "reason": "Экран 1280x800 @1x"
+      }
+    }
   }
 ]
