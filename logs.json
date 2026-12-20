@@ -924,5 +924,37 @@
       "hardAttempts": 0,
       "hardFails": 0
     }
+  },
+  {
+    "ts": "2026-12-20T17:40:20.499Z",
+    "uid": "149d84db-1980-4fd9-8152-4b77c5e67117",
+    "sid": "6b5132e7-19f6-4439-b369-5b7541890fde",
+    "visit": 2,
+    "event": "hardcaptcha_ok",
+    "target": "21",
+    "duration": 9713,
+    "device": "desktop",
+    "screen": "1920x1080",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "ref": "",
+    "url": "file:///C:/Users/IGRAMOL/Downloads/deepseek_html_20261220_62d9da.html",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "behavior": {
+      "moves": 189,
+      "dist": 2665,
+      "touchMoves": 0,
+      "firstMoveMs": 193,
+      "trusted": false,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 1,
+      "hardFails": 0
+    }
   }
 ]
