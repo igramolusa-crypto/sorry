@@ -2440,5 +2440,96 @@
         "reason": "Экран 1920x1080 @1x"
       }
     }
+  },
+  {
+    "ts": "2026-12-20T18:20:57.237Z",
+    "uid": "33593031-8251-4fb4-a8e5-b87d82d5050d",
+    "sid": "83a4cf3a-a9f9-488f-9a53-4cb6e1a5adfd",
+    "visit": 1,
+    "event": "enter",
+    "target": "",
+    "duration": 236,
+    "device": "desktop",
+    "screen": "1280x800",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "ref": "",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": false,
+    "os": "linux",
+    "webview": "",
+    "behavior": {
+      "moves": 0,
+      "dist": 0,
+      "touchMoves": 0,
+      "firstMoveMs": null,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "screen": "1280x800",
+      "dpr": 1,
+      "cores": 8,
+      "mem": 16,
+      "touch": 10,
+      "langs": "ru-RU,ru,en-US,en",
+      "tz": "Europe/Moscow",
+      "tzOffset": -180,
+      "gpu": "Google Inc. (AMD) | ANGLE (AMD, AMD Custom GPU 0405 (radeonsi vangogh ACO), OpenGL ES 3.2)",
+      "canvasHash": "891eacb",
+      "fp": "9982e3cb",
+      "webdriver": false,
+      "autoFlags": [],
+      "webview": "",
+      "os": "linux",
+      "modelGuess": {
+        "model": "ПК (Linux)",
+        "reason": "Экран 1280x800 @1x"
+      },
+      "net": {
+        "type": "4g",
+        "downlink": 1.55,
+        "rtt": 150,
+        "save": false
+      },
+      "hints": {
+        "architecture": "x86",
+        "brands": [
+          {
+            "brand": "Not=A?Brand",
+            "version": "99"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "151"
+          },
+          {
+            "brand": "Chromium",
+            "version": "151"
+          }
+        ],
+        "mobile": false,
+        "model": "",
+        "platform": "Linux",
+        "platformVersion": "",
+        "uaFullVersion": "151.0.7922.75"
+      },
+      "ip": "109.252.87.251",
+      "geo": "Russian Federation, Moscow Oblast, Dolgoprudnyy",
+      "isp": "PJSC Moscow city telephone network",
+      "country": "Russian Federation",
+      "city": "Dolgoprudnyy",
+      "ipTz": "Europe/Moscow",
+      "tzMismatch": false,
+      "platform": "Linux"
+    }
   }
 ]
