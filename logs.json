@@ -1,1 +1,15 @@
-
+[
+  {
+    "ts": "2026-12-20T17:18:52.305Z",
+    "uid": "1a72c829-6f87-4a57-9ee6-911309a40d19",
+    "sid": "70c40ee2-c6ac-43e5-9505-786b0561c76f",
+    "event": "enter",
+    "target": "",
+    "duration": 445,
+    "device": "desktop",
+    "screen": "1920x1080",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "ref": "https://igramolusa-crypto.github.io/sorry/"
+  }
+]
