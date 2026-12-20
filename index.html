@@ -97,12 +97,11 @@
 const CFG = {
   owner: 'igramolusa-crypto',
   repo:  'sorry',
-  branch: 'main',          // если ветка master — скрипт сам определит ниже
+  branch: 'main',
   path: 'logs.json',
   adminPassword: 'admin123',
 
-  // Токен разбит на куски, чтобы GitHub Secret Scanning не блокировал пуш.
-  // Замени куски на свой fine-grained токен (Contents: Read and write только на sorry).
+  // Оставь здесь свои рабочие куски токена (те, с которыми уже записался desktop)
   tokenParts: [
     'github_pat_',
     '11CVDWKRA0ce3ScST',
@@ -114,18 +113,31 @@ const CFG = {
 };
 const TOKEN = CFG.tokenParts.join('');
 
-/* ====== УТИЛИТЫ ====== */
-const uid = localStorage.getItem('audit_uid') ||
-  ((crypto.randomUUID && crypto.randomUUID()) || String(Math.random()));
-localStorage.setItem('audit_uid', uid);
+/* ====== БЕЗОПАСНЫЕ УТИЛИТЫ ====== */
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-const sid = (crypto.randomUUID && crypto.randomUUID()) || (Date.now() + '-' + Math.random());
+let uid = lsGet('audit_uid');
+if (!uid) {
+  uid = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : (Date.now() + '-' + Math.random());
+  lsSet('audit_uid', uid);
+}
+
+const sid = (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : (Date.now() + '-' + Math.random());
 const t0 = Date.now();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function device() {
-  return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+  try {
+    return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? 'mobile' : 'desktop';
+  } catch (e) { return 'unknown'; }
 }
+
 function b64encode(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = '';
@@ -138,7 +150,11 @@ function b64decode(b64) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new TextDecoder().decode(bytes);
 }
+
 function entry(event, target = '') {
+  let scr = '', tz = '';
+  try { scr = `${screen.width}x${screen.height}`; } catch (e) {}
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
   return {
     ts: new Date().toISOString(),
     uid,
@@ -147,17 +163,46 @@ function entry(event, target = '') {
     target,
     duration: Date.now() - t0,
     device: device(),
-    screen: `${screen.width}x${screen.height}`,
-    tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    screen: scr,
+    tz,
     ua: navigator.userAgent,
-    ref: document.referrer
+    ref: document.referrer || ''
   };
 }
 
-/* ====== АВТООПРЕДЕЛЕНИЕ ВЕТКИ ====== */
-async function detectBranch() {
+/* ====== FETCH С ТАЙМАУТОМ ====== */
+async function fetchWithTimeout(url, opts = {}, ms = 8000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
   try {
-    const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}`);
+    return await fetch(url, { ...opts, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ====== GITHUB API ====== */
+function apiUrl() {
+  return `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${CFG.path}`;
+}
+function authHeaders() {
+  return {
+    'Authorization': `Bearer ${TOKEN}`,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+}
+
+let branchChecked = false;
+async function ensureBranch() {
+  if (branchChecked) return;
+  branchChecked = true;
+  try {
+    const r = await fetchWithTimeout(
+      `https://api.github.com/repos/${CFG.owner}/${CFG.repo}`,
+      {},
+      3000
+    );
     if (r.ok) {
       const j = await r.json();
       if (j.default_branch) CFG.branch = j.default_branch;
@@ -165,24 +210,16 @@ async function detectBranch() {
   } catch (e) {}
 }
 
-/* ====== ЗАПИСЬ В logs.json ЧЕРЕЗ GITHUB API ====== */
-function apiUrl() {
-  return `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${CFG.path}`;
-}
-function rawUrl() {
-  return `https://raw.githubusercontent.com/${CFG.owner}/${CFG.repo}/${CFG.branch}/${CFG.path}`;
-}
-
 async function appendLog(e, attempt = 0) {
-  const headers = {
-    'Authorization': `Bearer ${TOKEN}`,
-    'Accept': 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28'
-  };
+  await ensureBranch();
+  const headers = authHeaders();
 
   try {
-    // 1. GET текущий logs.json
-    let r = await fetch(`${apiUrl()}?ref=${CFG.branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
+    // 1. GET logs.json
+    let r = await fetchWithTimeout(
+      `${apiUrl()}?ref=${encodeURIComponent(CFG.branch)}&t=${Date.now()}`,
+      { headers, cache: 'no-store' }
+    );
     let file = null;
     if (r.status !== 404) {
       if (!r.ok) throw new Error('GET ' + r.status);
@@ -191,15 +228,13 @@ async function appendLog(e, attempt = 0) {
 
     let arr = [];
     if (file && file.content) {
-      try { arr = JSON.parse(b64decode(file.content)) || []; } catch { arr = []; }
+      try { arr = JSON.parse(b64decode(file.content)) || []; } catch (e) { arr = []; }
     }
     if (!Array.isArray(arr)) arr = [];
     arr.push(e);
-
-    // Ограничим файл последними 1500 записями, чтобы не разрастался
     if (arr.length > 1500) arr = arr.slice(-1500);
 
-    // 2. PUT обратно
+    // 2. PUT logs.json
     const body = {
       message: `log ${e.event} ${sid.slice(0, 6)}`,
       content: b64encode(JSON.stringify(arr, null, 2)),
@@ -207,7 +242,7 @@ async function appendLog(e, attempt = 0) {
     };
     if (file && file.sha) body.sha = file.sha;
 
-    r = await fetch(apiUrl(), {
+    r = await fetchWithTimeout(apiUrl(), {
       method: 'PUT',
       headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
@@ -220,8 +255,8 @@ async function appendLog(e, attempt = 0) {
     if (!r.ok) throw new Error('PUT ' + r.status);
     return true;
   } catch (err) {
-    if (attempt < 4) {
-      await sleep(300 + Math.random() * 500);
+    if (attempt < 3) {
+      await sleep(400 + Math.random() * 600);
       return appendLog(e, attempt + 1);
     }
     return false;
@@ -234,9 +269,10 @@ function log(event, target = '') {
   queue = queue.then(() => appendLog(e)).catch(() => {});
 }
 
-/* ====== ЛОГИКА СТРАНИЦЫ ====== */
-detectBranch().then(() => log('enter'));
+/* ====== СРАЗУ ЛОГИРУЕМ ВХОД (без ожидания ветки) ====== */
+log('enter');
 
+/* ====== UI ====== */
 const captchaEl = document.getElementById('captcha');
 let captchaBusy = false;
 
@@ -268,11 +304,13 @@ document.getElementById('retryBtn').addEventListener('click', () => {
   location.reload();
 });
 
+/* exit: не блокируем очередь, пробуем отправить сразу */
 let exited = false;
 function logExit() {
   if (exited) return;
   exited = true;
-  log('exit');
+  const e = entry('exit');
+  queue = queue.then(() => appendLog(e)).catch(() => {});
 }
 window.addEventListener('pagehide', logExit);
 document.addEventListener('visibilitychange', () => {
@@ -281,13 +319,13 @@ document.addEventListener('visibilitychange', () => {
 
 /* ====== АДМИНКА ====== */
 function openAdmin() {
-  if (prompt('Пароль администратора') === CFG.adminPassword) {
+  const p = prompt('Пароль администратора');
+  if (p === CFG.adminPassword) {
     document.getElementById('admin').style.display = 'block';
     loadLog();
   }
 }
 
-/* ПК: Ctrl+Shift+L */
 document.addEventListener('keydown', e => {
   if (e.ctrlKey && e.shiftKey && e.code === 'KeyL') {
     e.preventDefault();
@@ -295,7 +333,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* Телефон/ПК: 5 быстрых кликов по 503 */
 let tapCount = 0, tapTimer = null;
 document.getElementById('errCode').addEventListener('click', () => {
   tapCount++;
@@ -304,7 +341,6 @@ document.getElementById('errCode').addEventListener('click', () => {
   tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
 });
 
-/* Быстрый вход через #admin */
 if (location.hash === '#admin') openAdmin();
 
 document.getElementById('closeBtn').addEventListener('click', () => {
@@ -312,23 +348,34 @@ document.getElementById('closeBtn').addEventListener('click', () => {
 });
 document.getElementById('reloadBtn').addEventListener('click', loadLog);
 
+/* Чтение напрямую через api.github.com — без 5-минутного кэша raw */
 async function loadLog() {
   const st = document.getElementById('status');
   st.textContent = 'загрузка...';
   try {
-    const r = await fetch(`${rawUrl()}?t=${Date.now()}`, { cache: 'no-store' });
+    await ensureBranch();
+    const r = await fetchWithTimeout(
+      `${apiUrl()}?ref=${encodeURIComponent(CFG.branch)}&t=${Date.now()}`,
+      { headers: authHeaders(), cache: 'no-store' }
+    );
     if (r.status === 404) {
       document.getElementById('logBody').innerHTML = '';
       document.getElementById('count').textContent = 'записей: 0';
-      st.textContent = 'logs.json не найден в ветке ' + CFG.branch;
+      st.textContent = 'logs.json не найден';
       return;
     }
     if (!r.ok) throw new Error('HTTP ' + r.status);
 
-    const rows = await r.json();
+    const file = await r.json();
+    let rows = [];
+    if (file && file.content) {
+      try { rows = JSON.parse(b64decode(file.content)) || []; } catch (e) {}
+    }
+    if (!Array.isArray(rows)) rows = [];
+
     const tb = document.getElementById('logBody');
     tb.innerHTML = '';
-    const data = Array.isArray(rows) ? rows.slice().reverse() : [];
+    const data = rows.slice().reverse();
     document.getElementById('count').textContent = 'записей: ' + data.length;
 
     data.forEach(r => {
