@@ -1413,5 +1413,38 @@
       "hardAttempts": 0,
       "hardFails": 0
     }
+  },
+  {
+    "ts": "2026-12-20T17:49:31.770Z",
+    "uid": "1a72c829-6f87-4a57-9ee6-911309a40d19",
+    "sid": "dcd7ead6-3469-4610-b744-2e586913689d",
+    "visit": 1,
+    "event": "captcha_click",
+    "target": "",
+    "duration": 1737,
+    "device": "desktop",
+    "screen": "1920x1080",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "ref": "https://igramolusa-crypto.github.io/sorry/",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "behavior": {
+      "moves": 75,
+      "dist": 1446,
+      "touchMoves": 0,
+      "firstMoveMs": 23,
+      "toClickMs": 1737,
+      "trusted": true,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 0,
+      "hiddenMs": 0,
+      "hardAttempts": 0,
+      "hardFails": 0
+    }
   }
 ]
