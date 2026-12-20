@@ -50,5 +50,18 @@
     "tz": "Europe/Moscow",
     "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/30.0 Chrome/143.0.0.0 Mobile Safari/537.36",
     "ref": "android-app://com.google.android.googlequicksearchbox/"
+  },
+  {
+    "ts": "2026-12-20T17:19:16.803Z",
+    "uid": "7d016525-7622-454b-93a7-45ecfe63d0ae",
+    "sid": "67c07233-03d2-4f10-87e3-f1d48a29ca33",
+    "event": "captcha_done",
+    "target": "",
+    "duration": 2690,
+    "device": "mobile",
+    "screen": "384x832",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/30.0 Chrome/143.0.0.0 Mobile Safari/537.36",
+    "ref": "android-app://com.google.android.googlequicksearchbox/"
   }
 ]
