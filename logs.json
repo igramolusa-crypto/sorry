@@ -3765,5 +3765,51 @@
         "reason": "Экран 1920x1080 @1x"
       }
     }
+  },
+  {
+    "ts": "2026-12-21T16:59:44.827Z",
+    "uid": "1a72c829-6f87-4a57-9ee6-911309a40d19",
+    "sid": "f1df1585-51d5-4a8c-b865-ce6b597b1f2d",
+    "visit": 10,
+    "event": "captcha_click",
+    "target": "",
+    "duration": 20889,
+    "device": "desktop",
+    "screen": "1920x1080",
+    "tz": "Europe/Moscow",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "ref": "https://github.com/igramolusa-crypto/sorry/settings/pages",
+    "url": "https://igramolusa-crypto.github.io/sorry/",
+    "bot": 0,
+    "botLabel": "human",
+    "botReasons": [],
+    "interacted": true,
+    "os": "windows",
+    "webview": "",
+    "behavior": {
+      "moves": 140,
+      "dist": 1787,
+      "touchMoves": 0,
+      "firstMoveMs": 96,
+      "toClickMs": 20888,
+      "trusted": true,
+      "devtools": 0,
+      "ctxmenu": 0,
+      "copies": 0,
+      "focusLostMs": 16451,
+      "hiddenMs": 16449,
+      "hardAttempts": 0,
+      "hardFails": 0
+    },
+    "meta": {
+      "ip": "",
+      "geo": "",
+      "os": "windows",
+      "webview": "",
+      "modelGuess": {
+        "model": "ПК / ноутбук (Windows 10/11)",
+        "reason": "Экран 1920x1080 @1x"
+      }
+    }
   }
 ]
